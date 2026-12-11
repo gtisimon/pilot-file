@@ -1,0 +1,202 @@
+// Shared booking helpers for the payments and paystack-webhook functions.
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+
+export const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+export function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+}
+
+export function env(name: string, fallback = ""): string {
+  return Deno.env.get(name) ?? fallback;
+}
+
+export function adminClient(): SupabaseClient {
+  return createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
+}
+
+export type BookingRow = {
+  id: string;
+  reference: string;
+  status: string;
+  payment_method: string;
+  amount_cents: number;
+  seats: number;
+  contact_name: string;
+  email: string;
+  phone: string;
+  company: string | null;
+  vat_number: string | null;
+  paystack_reference: string | null;
+  hold_expires_at: string | null;
+  emails_sent: string[];
+  notes: string | null;
+  session: {
+    start_date: string;
+    end_date: string;
+    venue: string;
+    capacity: number;
+    level: { name: string; days: number; course: { title: string; slug: string } };
+  };
+  attendees: { full_name: string; email: string | null }[];
+};
+
+export async function loadBooking(db: SupabaseClient, reference: string): Promise<BookingRow | null> {
+  const { data, error } = await db
+    .from("bookings")
+    .select(
+      "id, reference, status, payment_method, amount_cents, seats, contact_name, email, phone, company, vat_number, paystack_reference, hold_expires_at, emails_sent, notes, session:sessions(start_date, end_date, venue, capacity, level:course_levels(name, days, course:courses(title, slug))), attendees(full_name, email)",
+    )
+    .eq("reference", reference.trim().toUpperCase())
+    .maybeSingle();
+  if (error) throw error;
+  return data as unknown as BookingRow | null;
+}
+
+export const rand = (cents: number) =>
+  "R" + (cents / 100).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/ /g, " ");
+
+const fmtDate = (d: string) =>
+  new Date(d + "T00:00:00").toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+
+export function courseLine(b: BookingRow) {
+  const lvl = b.session.level;
+  const name = lvl.name === "Course" ? lvl.course.title : `${lvl.course.title} (${lvl.name})`;
+  const dates = b.session.start_date === b.session.end_date
+    ? fmtDate(b.session.start_date)
+    : `${fmtDate(b.session.start_date)} to ${fmtDate(b.session.end_date)}`;
+  return { name, dates };
+}
+
+// ---------------------------------------------------------------- email
+async function sendEmail(to: string[], subject: string, html: string, replyTo?: string) {
+  const key = env("RESEND_API_KEY");
+  if (!key) {
+    console.log(`[email skipped: no RESEND_API_KEY] to=${to.join(",")} subject=${subject}`);
+    return;
+  }
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env("EMAIL_FROM", "Pilot File <bookings@pilotfile.co.za>"),
+      to,
+      subject,
+      html,
+      reply_to: replyTo ?? env("ADMIN_EMAIL", "info@focusair.co.za"),
+    }),
+  });
+  if (!res.ok) console.error("Resend error", res.status, await res.text());
+}
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+function layout(title: string, body: string) {
+  return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">
+  <div style="background:#0b2545;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Pilot File</div>
+  <div style="padding:24px;border:1px solid #e2e8f0;border-top:0">
+  <h2 style="margin-top:0">${esc(title)}</h2>${body}
+  <p style="color:#64748b;font-size:12px;margin-top:32px">Questions? Reply to this email or call ${esc(env("CONTACT_PHONE", "031 313 9786"))}.<br/>
+  Training delivered by Focus Air (SACAA/1174/ATO).</p></div></div>`;
+}
+
+function summaryTable(b: BookingRow) {
+  const { name, dates } = courseLine(b);
+  const rows = [
+    ["Reference", b.reference],
+    ["Course", name],
+    ["Dates", dates],
+    ["Venue", b.session.venue],
+    ["Attendees", b.attendees.map((a) => a.full_name).join(", ")],
+    ["Total", rand(b.amount_cents) + " incl. VAT"],
+  ];
+  return `<table style="border-collapse:collapse;width:100%">${
+    rows.map(([k, v]) =>
+      `<tr><td style="padding:6px 8px;color:#64748b;width:110px">${k}</td><td style="padding:6px 8px">${esc(String(v))}</td></tr>`
+    ).join("")
+  }</table>`;
+}
+
+async function markEmail(db: SupabaseClient, b: BookingRow, key: string) {
+  b.emails_sent = [...b.emails_sent, key];
+  await db.from("bookings").update({ emails_sent: b.emails_sent }).eq("id", b.id);
+}
+
+export async function sendConfirmation(db: SupabaseClient, b: BookingRow) {
+  if (b.emails_sent.includes("confirmed")) return;
+  const site = env("SITE_URL", "https://pilotfile.co.za");
+  await sendEmail(
+    [b.email],
+    `Booking confirmed: ${courseLine(b).name} (${b.reference})`,
+    layout("You're booked", `<p>Hi ${esc(b.contact_name)}, thanks for booking. Your payment is received and your seat${b.seats > 1 ? "s are" : " is"} confirmed.</p>
+      ${summaryTable(b)}
+      <p><b>Start time:</b> 08:30 on day one. Bring your ID, closed shoes, a hat, sunscreen and water.</p>
+      <p>Create a free Pilot File account with this email address to see your booking, download the course notes and keep your free drone logbook: <a href="${site}/signup">${site}/signup</a></p>`),
+  );
+  await sendEmail(
+    [env("ADMIN_EMAIL", "info@focusair.co.za")],
+    `New paid booking ${b.reference}: ${courseLine(b).name}`,
+    layout("New paid booking", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}${b.company ? ", " + esc(b.company) : ""}</p>${b.notes ? `<p style="color:#b91c1c">${esc(b.notes)}</p>` : ""}`),
+  );
+  await markEmail(db, b, "confirmed");
+}
+
+export async function sendInvoiceRequest(db: SupabaseClient, b: BookingRow) {
+  if (b.emails_sent.includes("invoice")) return;
+  const bank = env("BANK_DETAILS", "Banking details will be sent to you by our office.").split("|").map(esc).join("<br/>");
+  await sendEmail(
+    [b.email],
+    `Your seat is held: ${courseLine(b).name} (${b.reference})`,
+    layout("Your seat is held for 48 hours", `<p>Hi ${esc(b.contact_name)}, we have held your seat${b.seats > 1 ? "s" : ""} for 48 hours. Please pay by EFT using <b>${b.reference}</b> as the payment reference, and send the proof of payment to this email address.</p>
+      ${summaryTable(b)}<p><b>Banking details</b><br/>${bank}</p>
+      <p>A tax invoice will follow${b.company ? ` in the name of ${esc(b.company)}` : ""}. If we do not receive payment within 48 hours the seat is released.</p>`),
+  );
+  await sendEmail(
+    [env("ADMIN_EMAIL", "info@focusair.co.za")],
+    `EFT/invoice booking ${b.reference}: please send an invoice`,
+    layout("Invoice requested", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}<br/>Company: ${esc(b.company ?? "-")}, VAT no: ${esc(b.vat_number ?? "-")}</p><p>Mark it paid in Admin › Bookings once the EFT arrives.</p>`),
+  );
+  await markEmail(db, b, "invoice");
+}
+
+// ---------------------------------------------------------------- paystack
+export async function paystack(path: string, init: RequestInit = {}) {
+  const res = await fetch(`https://api.paystack.co${path}`, {
+    ...init,
+    headers: { Authorization: `Bearer ${env("PAYSTACK_SECRET_KEY")}`, "Content-Type": "application/json", ...(init.headers ?? {}) },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.status === false) throw new Error(`Paystack ${path}: ${body.message ?? res.status}`);
+  return body.data;
+}
+
+/** Marks a booking paid after a verified Paystack charge. Safe to call more than once. */
+export async function applySuccessfulCharge(
+  db: SupabaseClient,
+  b: BookingRow,
+  charge: { reference: string; amount: number; currency: string; status: string },
+) {
+  if (charge.status !== "success") return b;
+  if (charge.currency !== "ZAR" || charge.amount !== b.amount_cents) {
+    await db.from("bookings").update({ notes: `Paystack amount mismatch: got ${charge.amount} ${charge.currency}` }).eq("id", b.id);
+    throw new Error("Amount mismatch");
+  }
+  if (b.status !== "paid") {
+    let notes = b.notes;
+    if (b.status !== "pending" || (b.hold_expires_at && new Date(b.hold_expires_at) < new Date())) {
+      notes = [notes, `Paid after the seat hold ended (was ${b.status}). Check the class is not over capacity.`].filter(Boolean).join(" ");
+    }
+    const { error } = await db.from("bookings")
+      .update({ status: "paid", paid_at: new Date().toISOString(), paystack_reference: charge.reference, notes })
+      .eq("id", b.id);
+    if (error) throw error;
+    b.status = "paid";
+    b.notes = notes;
+  }
+  await sendConfirmation(db, b);
+  return b;
+}

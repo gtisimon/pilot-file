@@ -1,0 +1,30 @@
+import { createClient } from '@supabase/supabase-js'
+import type { Database } from './database.types'
+
+const url = import.meta.env.VITE_SUPABASE_URL as string
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
+
+export const supabase = createClient<Database>(url, key, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+})
+
+export type Tables<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
+export type Views<T extends keyof Database['public']['Views']> = Database['public']['Views'][T]['Row']
+
+export const SITE_URL = (import.meta.env.VITE_SITE_URL as string) || window.location.origin
+export const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string) || 'info@focusair.co.za'
+export const CONTACT_PHONE = (import.meta.env.VITE_CONTACT_PHONE as string) || '031 313 9786'
+
+/** Calls the payments edge function. */
+export async function payments<T = Record<string, unknown>>(body: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('payments', { body })
+  if (error) {
+    let msg = error.message
+    try {
+      const ctx = (error as { context?: Response }).context
+      if (ctx) msg = (await ctx.json()).error ?? msg
+    } catch { /* keep message */ }
+    throw new Error(msg)
+  }
+  return data as T
+}
