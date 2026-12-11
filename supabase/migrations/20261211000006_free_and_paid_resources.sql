@@ -95,8 +95,7 @@ create policy "own purchases" on public.resource_purchases for select using (use
 create policy "admin purchases" on public.resource_purchases for update using (public.is_admin()) with check (public.is_admin());
 
 -- Files: free ones for whoever can see the row; paid ones only for buyers and admins.
-drop policy "read permitted resource files" on storage.objects;
-create policy "read permitted resource files" on storage.objects for select
+alter policy "read permitted resource files" on storage.objects
   using (bucket_id = 'resources' and exists (
     select 1 from public.resources r where r.file_path = storage.objects.name and public.can_access_resource(r.id)));
 
