@@ -13,6 +13,7 @@ import { Login, ResetPassword, Signup } from './pages/Auth'
 import { Privacy, Terms } from './pages/Legal'
 import Account from './pages/Account'
 import Logbook from './pages/Logbook'
+import LogbookPrint from './pages/LogbookPrint'
 import Resources, { ResourceView } from './pages/Resources'
 import Jobs, { JobDetail } from './pages/Jobs'
 import EmployerPage from './pages/Employer'
@@ -38,6 +39,7 @@ export default function App() {
       <BrowserRouter>
         <DeepLinks />
         <Routes>
+          <Route path="logbook/print" element={<RequireAuth><LogbookPrint /></RequireAuth>} />
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="courses" element={<Courses />} />

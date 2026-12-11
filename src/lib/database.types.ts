@@ -41,6 +41,12 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "jobs"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "applications_pilot_id_fkey"
+      columns: ["pilot_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"attendees": {
@@ -165,14 +171,28 @@ isOneToOne: false
                   ]
                 },"logbook_entries": {
                   Row: {
-                    "aircraft": string,"created_at": string,"day_night": string,"deleted": boolean,"flight_date": string,"flights": number,"id": string,"instructor_name": string | null,"instructor_signed": boolean,"location": string | null,"minutes": number,"operation": string,"purpose": string | null,"registration": string | null,"remarks": string | null,"role": string,"updated_at": string,"user_id": string
+                    "aircraft": string,"created_at": string,"day_night": string,"deleted": boolean,"flight_date": string,"flights": number,"id": string,"instructor_licence": string | null,"instructor_name": string | null,"instructor_signed": boolean,"landing_place": string | null,"landing_time": string | null,"location": string | null,"minutes": number,"operation": string,"purpose": string | null,"registration": string | null,"remarks": string | null,"role": string,"rpa_class": string | null,"session_type": string,"signed_at": string | null,"takeoff_place": string | null,"takeoff_time": string | null,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "aircraft": string,"created_at"?: string,"day_night"?: string,"deleted"?: boolean,"flight_date": string,"flights"?: number,"id"?: string,"instructor_name"?: string | null,"instructor_signed"?: boolean,"location"?: string | null,"minutes": number,"operation"?: string,"purpose"?: string | null,"registration"?: string | null,"remarks"?: string | null,"role"?: string,"updated_at"?: string,"user_id"?: string
+                    "aircraft": string,"created_at"?: string,"day_night"?: string,"deleted"?: boolean,"flight_date": string,"flights"?: number,"id"?: string,"instructor_licence"?: string | null,"instructor_name"?: string | null,"instructor_signed"?: boolean,"landing_place"?: string | null,"landing_time"?: string | null,"location"?: string | null,"minutes": number,"operation"?: string,"purpose"?: string | null,"registration"?: string | null,"remarks"?: string | null,"role"?: string,"rpa_class"?: string | null,"session_type"?: string,"signed_at"?: string | null,"takeoff_place"?: string | null,"takeoff_time"?: string | null,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "aircraft"?: string,"created_at"?: string,"day_night"?: string,"deleted"?: boolean,"flight_date"?: string,"flights"?: number,"id"?: string,"instructor_name"?: string | null,"instructor_signed"?: boolean,"location"?: string | null,"minutes"?: number,"operation"?: string,"purpose"?: string | null,"registration"?: string | null,"remarks"?: string | null,"role"?: string,"updated_at"?: string,"user_id"?: string
+                    "aircraft"?: string,"created_at"?: string,"day_night"?: string,"deleted"?: boolean,"flight_date"?: string,"flights"?: number,"id"?: string,"instructor_licence"?: string | null,"instructor_name"?: string | null,"instructor_signed"?: boolean,"landing_place"?: string | null,"landing_time"?: string | null,"location"?: string | null,"minutes"?: number,"operation"?: string,"purpose"?: string | null,"registration"?: string | null,"remarks"?: string | null,"role"?: string,"rpa_class"?: string | null,"session_type"?: string,"signed_at"?: string | null,"takeoff_place"?: string | null,"takeoff_time"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"logbook_prints": {
+                  Row: {
+                    "entries": number,"from_date": string | null,"id": string,"printed_at": string,"to_date": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "entries"?: number,"from_date"?: string | null,"id"?: string,"printed_at"?: string,"to_date"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "entries"?: number,"from_date"?: string | null,"id"?: string,"printed_at"?: string,"to_date"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     

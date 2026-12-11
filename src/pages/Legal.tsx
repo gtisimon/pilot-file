@@ -46,7 +46,7 @@ export function Privacy() {
         <h2>Payments</h2>
         <p>Card payments are processed by Paystack. We never see or store your card details.</p>
         <h2>Your rights</h2>
-        <p>You can view and update your details in your account, export your logbook at any time, and ask us to delete your account and data by emailing {CONTACT_EMAIL}.</p>
+        <p>You can view and update your details in your account, export or print your logbook at any time, and ask us to delete your account and data by emailing {CONTACT_EMAIL}. SACAA requires pilots to keep logbooks for at least 60 months after their licence lapses, so print or export your logbook before asking us to delete it.</p>
         <h2>Where data is kept</h2>
         <p>Data is stored with Supabase (hosted in the EU) and protected by access rules so each person sees only what they are allowed to.</p>
       </Card>
