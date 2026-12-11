@@ -169,3 +169,6 @@ select * from (values
    E'- Wind above the aircraft''s rated limit, or gusting: no-go\n- Rain, fog or low cloud: no-go\n- Temperature outside the battery''s range: no-go\n- Strong sun glare on the screen: plan around it\n- Thunderstorms within 10 km: no-go', 3)
 ) as r(title, category, summary, body, sort)
 where not exists (select 1 from public.resources);
+
+-- Checklists get their own type in the resources library.
+update public.resources set kind = 'Checklist' where category = 'Checklists' and kind = 'Guide';
