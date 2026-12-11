@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
 import { cx } from './ui'
+import PolicyGate from './PolicyGate'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   cx('rounded-lg px-3 py-2 text-sm font-medium', isActive ? 'bg-white/15 text-white' : 'text-navy-100 hover:text-white')
@@ -34,6 +35,7 @@ export default function Layout() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PolicyGate />
       <header className="sticky top-0 z-30 bg-navy-900 pt-[env(safe-area-inset-top)] text-white shadow">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" onClick={() => setOpen(false)}><Logo light /></Link>
@@ -91,6 +93,7 @@ export default function Layout() {
           </div>
           <div className="space-y-1">
             <p className="font-semibold text-white">Policies</p>
+            <p><Link to="/terms-of-use" className="hover:text-white">Terms of use</Link></p>
             <p><Link to="/terms" className="hover:text-white">Booking terms and refunds</Link></p>
             <p><Link to="/privacy" className="hover:text-white">Privacy (POPIA)</Link></p>
           </div>

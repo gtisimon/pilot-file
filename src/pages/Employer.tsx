@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import { supabase, type Tables } from '../lib/supabase'
 import { fmtDate, hours } from '../lib/format'
-import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusTone } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusTone } from '../components/ui'
+import { PilotDetails } from '../components/PilotProfile'
 
 type Employer = Tables<'employers'>
 type Job = Tables<'jobs'>
@@ -22,7 +23,7 @@ export default function EmployerPage() {
 
   return (
     <>
-      <PageTitle title={emp.company_name} sub={emp.approved ? 'Approved employer' : undefined} />
+      <PageTitle title={emp.company_name} sub={emp.approved ? 'Approved employer' : undefined} action={<ButtonLink to="/hire" variant="secondary">Request staff or a job done</ButtonLink>} />
       {!emp.approved && <div className="mb-6"><Alert kind="warn">Thanks for registering. We check every employer before they can post jobs or see pilot profiles. You'll get an email once you're approved, usually within one working day.</Alert></div>}
       <div className="mb-6 flex gap-2">
         {(['jobs', 'pilots', 'company'] as const).map((t) => (
@@ -135,12 +136,14 @@ function JobsTab({ emp }: { emp: Employer }) {
 
 function PilotCard({ p, extra }: { p: Pilot; extra?: React.ReactNode }) {
   const [h, setH] = useState<{ total_minutes: number; total_flights: number; bvlos_minutes: number } | null>(null)
+  const [more, setMore] = useState(false)
   useEffect(() => { supabase.rpc('pilot_hours', { p_user: p.id }).then(({ data }) => setH(data?.[0] ?? null)) }, [p.id])
   return (
     <div className="rounded-xl p-4 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="font-semibold text-navy-900">{p.full_name}</p>
+          {p.headline && <p className="text-sm text-navy-700">{p.headline}</p>}
           <p className="text-sm text-slate-600">{[p.region, p.rpc_number && `RPC ${p.rpc_number}`, p.experience_years != null && `${p.experience_years} yrs flying`].filter(Boolean).join(' · ')}</p>
         </div>
         {h && <p className="text-right text-sm"><b>{hours(Number(h.total_minutes))}</b> h logged · {String(h.total_flights)} flights<br /><span className="text-slate-500">{hours(Number(h.bvlos_minutes))} h BVLOS</span></p>}
@@ -148,6 +151,8 @@ function PilotCard({ p, extra }: { p: Pilot; extra?: React.ReactNode }) {
       {p.ratings.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{p.ratings.map((r) => <Badge key={r} tone="blue">{r}</Badge>)}</div>}
       {p.bio && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{p.bio}</p>}
       <p className="mt-2 text-sm">{p.email && <a className="text-navy-600 underline" href={`mailto:${p.email}`}>{p.email}</a>}{p.phone && <> · <a className="text-navy-600" href={`tel:${p.phone}`}>{p.phone}</a></>}</p>
+      <button className="mt-2 text-sm font-semibold text-navy-600" onClick={() => setMore(!more)}>{more ? 'Hide' : 'Show'} qualifications and experience</button>
+      {more && <PilotDetails pilotId={p.id} />}
       {extra}
     </div>
   )

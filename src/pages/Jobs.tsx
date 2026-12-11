@@ -25,7 +25,7 @@ export default function Jobs() {
   return (
     <>
       <PageTitle title="Drone jobs" sub="Work from approved South African employers. Free for pilots."
-        action={profile?.role === 'employer' ? <ButtonLink to="/employer">Post a job</ButtonLink> : !profile ? <ButtonLink to="/signup" variant="secondary">Hiring? Post jobs free</ButtonLink> : undefined} />
+        action={<div className="flex flex-wrap gap-2">{profile?.role === 'employer' ? <ButtonLink to="/employer">Post a job</ButtonLink> : !profile ? <ButtonLink to="/signup" variant="secondary">Hiring? Post jobs free</ButtonLink> : null}<ButtonLink to="/hire" variant="secondary">Request pilots or a job done</ButtonLink></div>} />
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_200px]">
         <Input placeholder="Search title, place or company" value={q} onChange={(e) => setQ(e.target.value)} />
         <Select value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{['Full-time', 'Part-time', 'Contract', 'Once-off'].map((t) => <option key={t}>{t}</option>)}</Select>

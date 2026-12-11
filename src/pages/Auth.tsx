@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SITE_URL, supabase } from '../lib/supabase'
 import { Alert, Button, Card, Field, Input, cx } from '../components/ui'
 import { Logo } from '../components/Layout'
+import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/policies'
 
 const redirect = (path: string) => `${window.location.origin.startsWith('http') ? window.location.origin : SITE_URL}${path}`
 
@@ -66,17 +67,20 @@ export function Login() {
 
 export function Signup() {
   const [form, setForm] = useState({ full_name: '', email: '', password: '', role: 'pilot' as 'pilot' | 'employer' })
+  const [terms, setTerms] = useState(false)
+  const [privacy, setPrivacy] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ kind: 'error' | 'success'; text: string } | null>(null)
   const nav = useNavigate()
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (!terms || !privacy) return setMsg({ kind: 'error', text: 'Please accept the terms of use and the privacy policy.' })
     setBusy(true); setMsg(null)
     const { data, error } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
-      options: { data: { full_name: form.full_name, role: form.role }, emailRedirectTo: redirect(form.role === 'employer' ? '/employer' : '/account') },
+      options: { data: { full_name: form.full_name, role: form.role, terms_version: TERMS_VERSION, privacy_version: PRIVACY_VERSION }, emailRedirectTo: redirect(form.role === 'employer' ? '/employer' : '/account') },
     })
     setBusy(false)
     if (error) return setMsg({ kind: 'error', text: error.message })
@@ -96,9 +100,12 @@ export function Signup() {
         <Field label="Full name"><Input required value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} autoComplete="name" /></Field>
         <Field label="Email" hint="Use the email you booked with to see your bookings and course notes."><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} autoComplete="email" /></Field>
         <Field label="Password" hint="At least 8 characters."><Input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} autoComplete="new-password" /></Field>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+          <span>I accept the <Link to="/terms-of-use" target="_blank" className="font-semibold text-navy-600 underline">Terms of Use</Link>.</span></label>
+        <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+          <span>I have read the <Link to="/privacy" target="_blank" className="font-semibold text-navy-600 underline">Privacy Policy (POPIA)</Link> and consent to my personal information being processed as it describes.</span></label>
         {msg && <Alert kind={msg.kind}>{msg.text}</Alert>}
         <Button type="submit" busy={busy} className="w-full">Create account</Button>
-        <p className="text-xs text-slate-500">By creating an account you agree to our <Link to="/privacy" className="underline">privacy policy</Link>. It's free, and always will be for pilots.</p>
       </form>
       <p className="text-center text-sm text-slate-600">Already have an account? <Link to="/login" className="font-semibold text-navy-600">Sign in</Link></p>
     </Shell>

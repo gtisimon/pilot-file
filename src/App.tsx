@@ -10,7 +10,7 @@ import CourseDetail from './pages/CourseDetail'
 import Book from './pages/Book'
 import BookingStatus from './pages/BookingStatus'
 import { Login, ResetPassword, Signup } from './pages/Auth'
-import { Privacy, Terms } from './pages/Legal'
+import { Privacy, Terms, TermsOfUse } from './pages/Legal'
 import Account from './pages/Account'
 import Logbook from './pages/Logbook'
 import LogbookPrint from './pages/LogbookPrint'
@@ -18,6 +18,7 @@ import Resources, { ResourceView } from './pages/Resources'
 import Jobs, { JobDetail } from './pages/Jobs'
 import EmployerPage from './pages/Employer'
 import Admin from './pages/Admin'
+import Hire from './pages/Hire'
 import { Empty } from './components/ui'
 
 // In the mobile app, links back from Paystack or email (pilotfile.co.za/...) open the matching screen.
@@ -51,9 +52,11 @@ export default function App() {
             <Route path="reset-password" element={<ResetPassword />} />
             <Route path="terms" element={<Terms />} />
             <Route path="privacy" element={<Privacy />} />
+            <Route path="terms-of-use" element={<TermsOfUse />} />
             <Route path="resources" element={<Resources />} />
             <Route path="resources/:id" element={<ResourceView />} />
             <Route path="jobs" element={<Jobs />} />
+            <Route path="hire" element={<Hire />} />
             <Route path="jobs/:id" element={<JobDetail />} />
             <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="logbook" element={<RequireAuth><Logbook /></RequireAuth>} />

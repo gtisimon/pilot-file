@@ -200,3 +200,21 @@ export async function applySuccessfulCharge(
   await sendConfirmation(db, b);
   return b;
 }
+
+// ---------------------------------------------------------------- staff requests
+/** Emails a new employer request to the office and thanks the sender. Sends once per request. */
+export async function notifyStaffRequest(db: SupabaseClient, id: string) {
+  const { data: r } = await db.from("staff_requests").select("*").eq("id", id).maybeSingle();
+  if (!r || r.emailed) return;
+  const rows: [string, string][] = [
+    ["Request", r.request_type], ["Company", r.company], ["Contact", `${r.contact_name}, ${r.email}, ${r.phone}`],
+    ["Location", r.location ?? "-"], ["Start", r.start_date ?? "-"], ["Duration", r.duration ?? "-"],
+    ["People needed", r.people_needed ? String(r.people_needed) : "-"],
+  ];
+  const table = `<table>${rows.map(([k, v]) => `<tr><td style="padding:4px 8px;color:#64748b">${k}</td><td style="padding:4px 8px">${esc(v)}</td></tr>`).join("")}</table>`;
+  await sendEmail([env("ADMIN_EMAIL", "info@focusair.co.za")], `New request: ${r.request_type} from ${r.company}`,
+    layout("New employer request", `${table}<p style="white-space:pre-line">${esc(r.details)}</p><p>Manage it in Admin › Requests.</p>`), r.email);
+  await sendEmail([r.email], "We've received your request", layout("Thanks, we've got your request",
+    `<p>Hi ${esc(r.contact_name)}, thanks for your ${esc(r.request_type.toLowerCase())} request. We'll be in touch within one working day.</p>${table}`));
+  await db.from("staff_requests").update({ emailed: true }).eq("id", id);
+}

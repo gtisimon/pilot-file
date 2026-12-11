@@ -1,7 +1,9 @@
-// payments: starts a Paystack checkout, checks a payment, sends EFT hold emails, and lets admin confirm EFT payments.
+// payments: starts a Paystack checkout, checks a payment, sends EFT hold emails, lets admin confirm EFT payments,
+// and emails new employer staff/job requests to the office.
 // Body: { action: "start" | "verify" | "admin-mark-paid", reference: string, callback_url?: string }
+//    or { action: "staff-request", request_id: string }
 import {
-  adminClient, applySuccessfulCharge, cors, env, json, loadBooking, paystack, sendConfirmation, sendInvoiceRequest,
+  adminClient, applySuccessfulCharge, cors, env, json, loadBooking, notifyStaffRequest, paystack, sendConfirmation, sendInvoiceRequest,
 } from "../_shared/booking.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -10,9 +12,16 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
   try {
-    const { action, reference, callback_url } = await req.json();
-    if (typeof reference !== "string" || !reference) return json({ error: "reference is required" }, 400);
+    const { action, reference, callback_url, request_id } = await req.json();
     const db = adminClient();
+
+    if (action === "staff-request") {
+      if (typeof request_id !== "string") return json({ error: "request_id is required" }, 400);
+      await notifyStaffRequest(db, request_id);
+      return json({ ok: true });
+    }
+
+    if (typeof reference !== "string" || !reference) return json({ error: "reference is required" }, 400);
     const b = await loadBooking(db, reference);
     if (!b) return json({ error: "Booking not found" }, 404);
 

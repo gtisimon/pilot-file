@@ -149,6 +149,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"experience": {
+                  Row: {
+                    "created_at": string,"description": string | null,"end_date": string | null,"id": string,"location": string | null,"organisation": string | null,"start_date": string | null,"title": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"end_date"?: string | null,"id"?: string,"location"?: string | null,"organisation"?: string | null,"start_date"?: string | null,"title": string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"end_date"?: string | null,"id"?: string,"location"?: string | null,"organisation"?: string | null,"start_date"?: string | null,"title"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "experience_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"jobs": {
                   Row: {
                     "closes_on": string | null,"created_at": string,"description": string,"employer_id": string,"id": string,"job_type": string,"location": string,"pay": string | null,"requirements": string | null,"status": string,"title": string
@@ -199,17 +219,37 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "available": boolean,"bio": string | null,"created_at": string,"email": string | null,"experience_years": number | null,"full_name": string,"id": string,"phone": string | null,"ratings": (string)[],"region": string | null,"role": Database["public"]['Enums']["user_role"],"rpc_number": string | null,"updated_at": string,"visible_to_employers": boolean
+                    "available": boolean,"bio": string | null,"created_at": string,"email": string | null,"experience_years": number | null,"full_name": string,"headline": string | null,"id": string,"phone": string | null,"privacy_accepted_at": string | null,"privacy_version": string | null,"ratings": (string)[],"region": string | null,"role": Database["public"]['Enums']["user_role"],"rpc_number": string | null,"terms_accepted_at": string | null,"terms_version": string | null,"updated_at": string,"visible_to_employers": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "available"?: boolean,"bio"?: string | null,"created_at"?: string,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"id": string,"phone"?: string | null,"ratings"?: (string)[],"region"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"rpc_number"?: string | null,"updated_at"?: string,"visible_to_employers"?: boolean
+                    "available"?: boolean,"bio"?: string | null,"created_at"?: string,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"headline"?: string | null,"id": string,"phone"?: string | null,"privacy_accepted_at"?: string | null,"privacy_version"?: string | null,"ratings"?: (string)[],"region"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"rpc_number"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string,"visible_to_employers"?: boolean
                   }
                   Update: {
-                    "available"?: boolean,"bio"?: string | null,"created_at"?: string,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"id"?: string,"phone"?: string | null,"ratings"?: (string)[],"region"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"rpc_number"?: string | null,"updated_at"?: string,"visible_to_employers"?: boolean
+                    "available"?: boolean,"bio"?: string | null,"created_at"?: string,"email"?: string | null,"experience_years"?: number | null,"full_name"?: string,"headline"?: string | null,"id"?: string,"phone"?: string | null,"privacy_accepted_at"?: string | null,"privacy_version"?: string | null,"ratings"?: (string)[],"region"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"rpc_number"?: string | null,"terms_accepted_at"?: string | null,"terms_version"?: string | null,"updated_at"?: string,"visible_to_employers"?: boolean
                   }
                   Relationships: [
                     
+                  ]
+                },"qualifications": {
+                  Row: {
+                    "created_at": string,"expires_on": string | null,"file_path": string | null,"id": string,"issued_on": string | null,"issuer": string | null,"kind": string,"number": string | null,"title": string,"user_id": string,"verified": boolean,"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_on"?: string | null,"file_path"?: string | null,"id"?: string,"issued_on"?: string | null,"issuer"?: string | null,"kind": string,"number"?: string | null,"title": string,"user_id"?: string,"verified"?: boolean,"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_on"?: string | null,"file_path"?: string | null,"id"?: string,"issued_on"?: string | null,"issuer"?: string | null,"kind"?: string,"number"?: string | null,"title"?: string,"user_id"?: string,"verified"?: boolean,"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "qualifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"resources": {
                   Row: {
@@ -251,6 +291,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"staff_requests": {
+                  Row: {
+                    "admin_notes": string | null,"company": string,"contact_name": string,"created_at": string,"created_by": string | null,"details": string,"duration": string | null,"email": string,"emailed": boolean,"id": string,"location": string | null,"people_needed": number | null,"phone": string,"request_type": string,"start_date": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_notes"?: string | null,"company": string,"contact_name": string,"created_at"?: string,"created_by"?: string | null,"details": string,"duration"?: string | null,"email": string,"emailed"?: boolean,"id"?: string,"location"?: string | null,"people_needed"?: number | null,"phone": string,"request_type": string,"start_date"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "admin_notes"?: string | null,"company"?: string,"contact_name"?: string,"created_at"?: string,"created_by"?: string | null,"details"?: string,"duration"?: string | null,"email"?: string,"emailed"?: boolean,"id"?: string,"location"?: string | null,"people_needed"?: number | null,"phone"?: string,"request_type"?: string,"start_date"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -285,7 +339,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "create_booking":
+            "can_view_pilot":
+{ Args: { "p_pilot": string }; Returns: boolean
+                           },
+"create_booking":
 { Args: { "p_attendees": Json,"p_company": string,"p_contact_name": string,"p_email": string,"p_payment_method": string,"p_phone": string,"p_session_id": string,"p_vat_number": string }; Returns: {
               "amount_cents": number,"reference": string,"status": string
             }[]

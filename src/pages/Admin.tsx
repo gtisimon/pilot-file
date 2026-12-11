@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, fmtRange, levelLabel, rand, today } from '../lib/format'
+import { QualRow } from '../components/PilotProfile'
 import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 
 type Level = Tables<'course_levels'> & { course: { title: string; slug: string } }
 type Session = Tables<'sessions'> & { level: Level }
 type Booking = Tables<'bookings'> & { attendees: Tables<'attendees'>[]; session: Session }
 
-const TABS = { bookings: 'Bookings', dates: 'Course dates', courses: 'Courses and prices', employers: 'Employers', resources: 'Resources', users: 'Users' } as const
+const TABS = { bookings: 'Bookings', dates: 'Course dates', courses: 'Courses and prices', requests: 'Requests', employers: 'Employers', documents: 'Verify documents', resources: 'Resources', users: 'Users' } as const
 
 export default function Admin() {
   const [tab, setTab] = useState<keyof typeof TABS>('bookings')
@@ -23,6 +24,8 @@ export default function Admin() {
       {tab === 'dates' && <Dates />}
       {tab === 'courses' && <Courses />}
       {tab === 'employers' && <Employers />}
+      {tab === 'requests' && <Requests />}
+      {tab === 'documents' && <Documents />}
       {tab === 'resources' && <ResourcesAdmin />}
       {tab === 'users' && <Users />}
     </>
@@ -406,6 +409,62 @@ function Users() {
           </tbody>
         </table>
       </Card>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- staff / job requests
+function Requests() {
+  const [rows, setRows] = useState<Tables<'staff_requests'>[] | null>(null)
+  const load = () => supabase.from('staff_requests').select('*').order('created_at', { ascending: false }).then(({ data }) => setRows(data ?? []))
+  useEffect(() => { load() }, [])
+  if (!rows) return <Loading />
+  if (!rows.length) return <Empty>No requests yet. Employers send them from the "Request pilots or a job done" page.</Empty>
+  return (
+    <div className="space-y-3">
+      {rows.map((r) => (
+        <Card key={r.id}>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <p className="font-bold text-navy-900">{r.request_type}: {r.company}</p>
+              <p className="text-sm text-slate-600">{r.contact_name} · <a className="text-navy-600" href={`mailto:${r.email}`}>{r.email}</a> · <a href={`tel:${r.phone}`}>{r.phone}</a></p>
+              <p className="text-sm text-slate-600">{[r.location, r.start_date && `from ${fmtDate(r.start_date)}`, r.duration, r.people_needed && `${r.people_needed} people`].filter(Boolean).join(' · ')}</p>
+              <p className="mt-2 whitespace-pre-line text-sm">{r.details}</p>
+            </div>
+            <div className="space-y-2 text-right">
+              <p className="text-xs text-slate-500">{fmtDate(r.created_at)}</p>
+              <Select className="!w-36 !py-1.5" value={r.status} onChange={async (e) => { await supabase.from('staff_requests').update({ status: e.target.value }).eq('id', r.id); load() }}>
+                {['new', 'in progress', 'quoted', 'won', 'closed'].map((x) => <option key={x}>{x}</option>)}
+              </Select>
+            </div>
+          </div>
+          <Field label="Notes"><Textarea rows={2} defaultValue={r.admin_notes ?? ''} onBlur={async (e) => { if (e.target.value !== (r.admin_notes ?? '')) { await supabase.from('staff_requests').update({ admin_notes: e.target.value }).eq('id', r.id); load() } }} /></Field>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- document verification
+function Documents() {
+  const [rows, setRows] = useState<(Tables<'qualifications'> & { owner: { full_name: string; email: string | null } | null })[] | null>(null)
+  const [all, setAll] = useState(false)
+  const load = () => {
+    let q = supabase.from('qualifications').select('*, owner:profiles(full_name, email)').order('created_at', { ascending: false }).limit(200)
+    if (!all) q = q.eq('verified', false)
+    q.then(({ data }) => setRows((data ?? []) as unknown as typeof rows))
+  }
+  useEffect(load, [all]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!rows) return <Loading />
+  return (
+    <div className="space-y-3">
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} /> Show verified too</label>
+      {rows.length === 0 ? <Empty>No documents waiting to be checked.</Empty> : rows.map((q) => (
+        <div key={q.id}>
+          <p className="mb-1 text-sm text-slate-600">{q.owner?.full_name} · {q.owner?.email}</p>
+          <QualRow q={q} actions={<Button className="!py-1.5 text-xs" variant={q.verified ? 'secondary' : 'primary'} onClick={async () => { await supabase.from('qualifications').update({ verified: !q.verified }).eq('id', q.id); load() }}>{q.verified ? 'Remove verified' : 'Mark verified'}</Button>} />
+        </div>
+      ))}
     </div>
   )
 }

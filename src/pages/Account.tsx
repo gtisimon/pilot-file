@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { fmtRange, hours, levelLabel, rand } from '../lib/format'
-import { Alert, Badge, Button, Card, Empty, Field, Input, PageTitle, Textarea, statusLabel, statusTone } from '../components/ui'
+import { Alert, Badge, Button, Card, Empty, Field, Input, PageTitle, Textarea, cx, statusLabel, statusTone } from '../components/ui'
+import { ExperienceEditor, QualificationsEditor } from '../components/PilotProfile'
 
 type MyBooking = {
   reference: string; status: string; amount_cents: number; seats: number
@@ -19,6 +20,7 @@ export default function Account() {
   const [form, setForm] = useState(profile!)
   const [saved, setSaved] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tab, setTab] = useState<'overview' | 'qualifications' | 'experience'>('overview')
 
   useEffect(() => { setForm(profile!) }, [profile])
   useEffect(() => {
@@ -34,7 +36,7 @@ export default function Account() {
     e.preventDefault()
     setBusy(true)
     const { error } = await supabase.from('profiles').update({
-      full_name: form.full_name, phone: form.phone, rpc_number: form.rpc_number, ratings: form.ratings, region: form.region,
+      full_name: form.full_name, headline: form.headline, phone: form.phone, rpc_number: form.rpc_number, ratings: form.ratings, region: form.region,
       bio: form.bio, experience_years: form.experience_years, available: form.available, visible_to_employers: form.visible_to_employers,
     }).eq('id', form.id)
     setBusy(false)
@@ -48,7 +50,16 @@ export default function Account() {
   return (
     <>
       <PageTitle title={`Hi ${profile!.full_name || 'pilot'}`} sub="Your bookings, flying hours and pilot profile." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      {profile!.role !== 'employer' && (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {([['overview', 'Overview and about me'], ['qualifications', 'Qualifications'], ['experience', 'Experience']] as const).map(([k, l]) => (
+            <button key={k} onClick={() => setTab(k)} className={cx('rounded-lg px-4 py-2 text-sm font-semibold', tab === k ? 'bg-navy-900 text-white' : 'bg-white ring-1 ring-slate-300')}>{l}</button>
+          ))}
+        </div>
+      )}
+      {tab === 'qualifications' && <QualificationsEditor uid={profile!.id} />}
+      {tab === 'experience' && <ExperienceEditor uid={profile!.id} />}
+      {tab === 'overview' && <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-6">
           <Card>
             <div className="flex items-center justify-between"><h2 className="font-bold text-navy-900">Flying hours</h2><Link to="/logbook" className="text-sm font-semibold text-navy-600">Open logbook →</Link></div>
@@ -82,10 +93,11 @@ export default function Account() {
 
         {profile!.role !== 'employer' ? (
           <Card>
-            <h2 className="mb-4 font-bold text-navy-900">Pilot profile</h2>
+            <h2 className="mb-4 font-bold text-navy-900">About me</h2>
             <form onSubmit={save} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name"><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
+                <Field label="Headline"><Input placeholder="e.g. RPL multirotor pilot, mapping and inspections" value={form.headline ?? ''} onChange={(e) => setForm({ ...form, headline: e.target.value })} /></Field>
                 <Field label="Mobile"><Input value={form.phone ?? ''} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
                 <Field label="RPC number (if licensed)"><Input value={form.rpc_number ?? ''} onChange={(e) => setForm({ ...form, rpc_number: e.target.value })} /></Field>
                 <Field label="Region"><Input placeholder="e.g. Durban, KZN" value={form.region ?? ''} onChange={(e) => setForm({ ...form, region: e.target.value })} /></Field>
@@ -110,7 +122,7 @@ export default function Account() {
         ) : (
           <Card><h2 className="font-bold text-navy-900">Employer account</h2><p className="mt-2 text-sm text-slate-600">Manage your company, jobs and applicants on the <Link to="/employer" className="text-navy-600 underline">employer page</Link>.</p></Card>
         )}
-      </div>
+      </div>}
     </>
   )
 }
