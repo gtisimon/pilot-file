@@ -1,5 +1,5 @@
 // paystack-webhook: Paystack calls this after a payment. The signature is checked before anything is trusted.
-import { adminClient, applySuccessfulCharge, env, loadBooking, paystack } from "../_shared/booking.ts";
+import { adminClient, applyResourceCharge, applySuccessfulCharge, env, loadBooking, loadPurchase, paystack } from "../_shared/booking.ts";
 
 async function hmacSha512(key: string, body: string) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-512" }, false, ["sign"]);
@@ -27,6 +27,15 @@ Deno.serve(async (req) => {
 
   try {
     const psRef: string = event.data?.reference ?? "";
+    const db0 = adminClient();
+    const purchaseRef = event.data?.metadata?.purchase_reference ?? (psRef.startsWith("PR-") ? psRef.split("_")[0] : null);
+    if (purchaseRef) {
+      const p = await loadPurchase(db0, purchaseRef);
+      if (!p) return new Response("unknown purchase", { status: 200 });
+      const charge = await paystack(`/transaction/verify/${encodeURIComponent(psRef)}`);
+      await applyResourceCharge(db0, p, charge);
+      return new Response("ok", { status: 200 });
+    }
     const bookingRef = event.data?.metadata?.booking_reference ?? psRef.split("_")[0];
     const db = adminClient();
     const b = await loadBooking(db, bookingRef);

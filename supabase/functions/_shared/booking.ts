@@ -242,3 +242,65 @@ export async function notifyBid(db: SupabaseClient, bidId: string, kind: "bid-pl
   }
   await db.from("bids").update({ notified: [...b.notified, kind] }).eq("id", bidId);
 }
+
+// ---------------------------------------------------------------- paid resources
+export type PurchaseRow = {
+  id: string; reference: string; email: string; amount_cents: number; status: string;
+  paystack_reference: string | null; emailed: boolean; notes: string | null;
+  resource: { id: string; title: string };
+};
+
+export async function loadPurchase(db: SupabaseClient, reference: string): Promise<PurchaseRow | null> {
+  const { data } = await db.from("resource_purchases")
+    .select("id, reference, email, amount_cents, status, paystack_reference, emailed, notes, resource:resources(id, title)")
+    .eq("reference", reference).maybeSingle();
+  return data as PurchaseRow | null;
+}
+
+export async function applyResourceCharge(
+  db: SupabaseClient,
+  p: PurchaseRow,
+  charge: { reference: string; amount: number; currency: string; status: string },
+) {
+  if (charge.status !== "success") return p;
+  if (charge.currency !== "ZAR" || charge.amount !== p.amount_cents) {
+    await db.from("resource_purchases").update({ notes: `Paystack amount mismatch: got ${charge.amount} ${charge.currency}` }).eq("id", p.id);
+    throw new Error("Amount mismatch");
+  }
+  if (p.status !== "paid") {
+    const { error } = await db.from("resource_purchases")
+      .update({ status: "paid", paid_at: new Date().toISOString(), paystack_reference: charge.reference })
+      .eq("id", p.id);
+    if (error) throw error;
+    p.status = "paid";
+  }
+  if (!p.emailed) {
+    const link = `${env("SITE_URL", "https://pilotfile.co.za")}/resources/${p.resource.id}`;
+    await sendEmail([p.email], `Your Pilot File purchase: ${p.resource.title}`,
+      layout("Thank you for your purchase", `<p>You now have <b>${esc(p.resource.title)}</b> in your Pilot File account.</p>
+      <table style="border-collapse:collapse;width:100%"><tr><td style="padding:6px 8px;color:#64748b;width:110px">Reference</td><td style="padding:6px 8px">${esc(p.reference)}</td></tr>
+      <tr><td style="padding:6px 8px;color:#64748b">Paid</td><td style="padding:6px 8px">${rand(p.amount_cents)} incl. VAT</td></tr></table>
+      <p><a href="${link}">Open it now</a></p>`));
+    await db.from("resource_purchases").update({ emailed: true }).eq("id", p.id);
+    p.emailed = true;
+  }
+  return p;
+}
+
+// ---------------------------------------------------------------- buy and sell
+export async function notifyEnquiry(db: SupabaseClient, enquiryId: string) {
+  const { data: q } = await db.from("listing_enquiries")
+    .select("*, listing:listings(id, title, seller:profiles(full_name, email)), buyer:profiles(full_name, email, phone)")
+    .eq("id", enquiryId).maybeSingle();
+  if (!q || q.emailed) return;
+  const link = `${env("SITE_URL", "https://pilotfile.co.za")}/market/${q.listing.id}`;
+  const offer = q.offer_cents != null ? `<p>Offer: <b>${rand(q.offer_cents)}</b></p>` : "";
+  await sendEmail([q.listing.seller.email], `New enquiry about "${q.listing.title}"`,
+    layout("Someone is interested in your item", `<p>${esc(q.buyer.full_name || "A buyer")} wrote:</p>
+    <blockquote style="border-left:3px solid #e2e8f0;margin:0;padding:4px 12px">${esc(q.message)}</blockquote>${offer}
+    <p>Reply to them directly: <a href="mailto:${esc(q.buyer.email)}">${esc(q.buyer.email)}</a>${q.phone ? ` or ${esc(q.phone)}` : ""}</p>
+    <p><a href="${link}">View your listing</a></p>
+    <p style="font-size:12px;color:#64748b">Meet in a safe public place and only hand the item over once the payment has cleared in your account.</p>`),
+    q.buyer.email);
+  await db.from("listing_enquiries").update({ emailed: true }).eq("id", enquiryId);
+}

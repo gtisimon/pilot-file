@@ -235,6 +235,72 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"listing_enquiries": {
+                  Row: {
+                    "buyer_id": string,"created_at": string,"emailed": boolean,"id": string,"listing_id": string,"message": string,"offer_cents": number | null,"phone": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_id"?: string,"created_at"?: string,"emailed"?: boolean,"id"?: string,"listing_id": string,"message": string,"offer_cents"?: number | null,"phone"?: string | null
+                  }
+                  Update: {
+                    "buyer_id"?: string,"created_at"?: string,"emailed"?: boolean,"id"?: string,"listing_id"?: string,"message"?: string,"offer_cents"?: number | null,"phone"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_enquiries_buyer_id_fkey"
+      columns: ["buyer_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "listing_enquiries_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listing_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"listing_id": string,"reason": string,"reporter_id": string,"resolved": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"listing_id": string,"reason": string,"reporter_id"?: string,"resolved"?: boolean
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"listing_id"?: string,"reason"?: string,"reporter_id"?: string,"resolved"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listing_reports_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"listings": {
+                  Row: {
+                    "brand": string | null,"category": string,"condition": string,"created_at": string,"description": string,"flight_hours": number | null,"id": string,"includes": string | null,"location": string,"model": string | null,"negotiable": boolean,"photos": (string)[],"price_cents": number,"seller_declaration_at": string,"seller_id": string,"serial_number": string | null,"status": string,"title": string,"updated_at": string,"views": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand"?: string | null,"category": string,"condition": string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location": string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents": number,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"views"?: number
+                  }
+                  Update: {
+                    "brand"?: string | null,"category"?: string,"condition"?: string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location"?: string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents"?: number,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"views"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "listings_seller_id_fkey"
+      columns: ["seller_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"logbook_entries": {
                   Row: {
                     "aircraft": string,"created_at": string,"day_night": string,"deleted": boolean,"flight_date": string,"flights": number,"id": string,"instructor_licence": string | null,"instructor_name": string | null,"instructor_signed": boolean,"landing_place": string | null,"landing_time": string | null,"location": string | null,"minutes": number,"operation": string,"purpose": string | null,"registration": string | null,"remarks": string | null,"role": string,"rpa_class": string | null,"session_type": string,"signed_at": string | null,"takeoff_place": string | null,"takeoff_time": string | null,"updated_at": string,"user_id": string
@@ -297,16 +363,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"resources": {
+                },"resource_locked": {
                   Row: {
-                    "body": string,"category": string,"course_id": string | null,"created_at": string,"file_path": string | null,"id": string,"published": boolean,"sort": number,"summary": string,"title": string
+                    "body": string,"resource_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string,"category"?: string,"course_id"?: string | null,"created_at"?: string,"file_path"?: string | null,"id"?: string,"published"?: boolean,"sort"?: number,"summary"?: string,"title": string
+                    "body"?: string,"resource_id": string
                   }
                   Update: {
-                    "body"?: string,"category"?: string,"course_id"?: string | null,"created_at"?: string,"file_path"?: string | null,"id"?: string,"published"?: boolean,"sort"?: number,"summary"?: string,"title"?: string
+                    "body"?: string,"resource_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "resource_locked_resource_id_fkey"
+      columns: ["resource_id"]
+isOneToOne: true
+      referencedRelation: "resources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"resource_purchases": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"email": string,"emailed": boolean,"id": string,"notes": string | null,"paid_at": string | null,"paystack_reference": string | null,"reference": string,"resource_id": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"email": string,"emailed"?: boolean,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paystack_reference"?: string | null,"reference"?: string,"resource_id": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"email"?: string,"emailed"?: boolean,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paystack_reference"?: string | null,"reference"?: string,"resource_id"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "resource_purchases_resource_id_fkey"
+      columns: ["resource_id"]
+isOneToOne: false
+      referencedRelation: "resources"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"resources": {
+                  Row: {
+                    "body": string,"category": string,"course_id": string | null,"created_at": string,"external_url": string | null,"featured": boolean,"file_path": string | null,"id": string,"kind": string,"price_cents": number,"published": boolean,"read_minutes": number | null,"sort": number,"summary": string,"title": string,"updated_at": string,"video_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"category"?: string,"course_id"?: string | null,"created_at"?: string,"external_url"?: string | null,"featured"?: boolean,"file_path"?: string | null,"id"?: string,"kind"?: string,"price_cents"?: number,"published"?: boolean,"read_minutes"?: number | null,"sort"?: number,"summary"?: string,"title": string,"updated_at"?: string,"video_url"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"category"?: string,"course_id"?: string | null,"created_at"?: string,"external_url"?: string | null,"featured"?: boolean,"file_path"?: string | null,"id"?: string,"kind"?: string,"price_cents"?: number,"published"?: boolean,"read_minutes"?: number | null,"sort"?: number,"summary"?: string,"title"?: string,"updated_at"?: string,"video_url"?: string | null
                   }
                   Relationships: [
                     {
@@ -336,6 +442,20 @@ isOneToOne: false
       referencedRelation: "course_levels"
       referencedColumns: ["id"]
     }
+                  ]
+                },"site_settings": {
+                  Row: {
+                    "key": string,"updated_at": string,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"updated_at"?: string,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "key"?: string,"updated_at"?: string,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    
                   ]
                 },"staff_requests": {
                   Row: {
@@ -388,13 +508,25 @@ isOneToOne: false
             "accept_bid":
 { Args: { "p_bid": string }; Returns: undefined
                            },
+"can_access_resource":
+{ Args: { "p_resource": string }; Returns: boolean
+                           },
+"can_use_marketplace":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "can_view_pilot":
 { Args: { "p_pilot": string }; Returns: boolean
+                           },
+"count_listing_view":
+{ Args: { "p_listing": string }; Returns: undefined
                            },
 "create_booking":
 { Args: { "p_attendees": Json,"p_company": string,"p_contact_name": string,"p_email": string,"p_payment_method": string,"p_phone": string,"p_session_id": string,"p_vat_number": string }; Returns: {
               "amount_cents": number,"reference": string,"status": string
             }[]
+                           },
+"feature_on":
+{ Args: { "p_key": string }; Returns: boolean
                            },
 "get_booking":
 { Args: { "p_reference": string }; Returns: {
@@ -411,16 +543,41 @@ isOneToOne: false
               "company_name": string,"pilot_email": string,"pilot_name": string,"pilot_phone": string,"poster_email": string,"poster_name": string,"poster_phone": string
             }[]
                            },
+"has_bid_on":
+{ Args: { "p_gig": string }; Returns: boolean
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_approved_employer":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"is_my_bidder":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"is_my_enquirer":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
+"listing_contact":
+{ Args: { "p_listing": string }; Returns: {
+              "email": string,"full_name": string,"phone": string
+            }[]
+                           },
+"listing_seller":
+{ Args: { "p_listing": string }; Returns: {
+              "first_name": string,"member_since": string,"region": string,"verified_pilot": boolean
+            }[]
+                           },
+"owns_gig":
+{ Args: { "p_gig": string }; Returns: boolean
+                           },
 "pilot_hours":
 { Args: { "p_user": string }; Returns: {
               "bvlos_minutes": number,"total_flights": number,"total_minutes": number
             }[]
+                           },
+"start_resource_purchase":
+{ Args: { "p_resource": string }; Returns: string
                            }
           }
           Enums: {

@@ -35,9 +35,23 @@ create table public.bids (
 alter table public.gigs enable row level security;
 alter table public.bids enable row level security;
 
+-- Helpers run as definer so the gigs and bids policies don't call each other in a loop.
+create or replace function public.owns_gig(p_gig uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.gigs where id = p_gig and posted_by = auth.uid());
+$$;
+create or replace function public.has_bid_on(p_gig uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.bids where gig_id = p_gig and bidder_id = auth.uid());
+$$;
+create or replace function public.is_my_bidder(p_user uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.bids b join public.gigs g on g.id = b.gig_id where b.bidder_id = p_user and g.posted_by = auth.uid());
+$$;
+
 create policy "read open gigs" on public.gigs for select using (
   status = 'open' or posted_by = auth.uid() or public.is_admin()
-  or exists (select 1 from public.bids b where b.gig_id = gigs.id and b.bidder_id = auth.uid()));
+  or public.has_bid_on(id));
 create policy "post gigs" on public.gigs for insert with check (posted_by = auth.uid() and status = 'open');
 create policy "owner updates gig" on public.gigs for update using (posted_by = auth.uid() or public.is_admin())
   with check (posted_by = auth.uid() or public.is_admin());
@@ -47,14 +61,13 @@ create policy "place bid" on public.bids for insert with check (
   bidder_id = auth.uid() and status = 'submitted' and notified = '{}'
   and exists (select 1 from public.gigs g where g.id = gig_id and g.status = 'open' and g.posted_by <> auth.uid()));
 create policy "bidder reads own bids" on public.bids for select using (bidder_id = auth.uid() or public.is_admin());
-create policy "owner reads bids" on public.bids for select using (exists (select 1 from public.gigs g where g.id = gig_id and g.posted_by = auth.uid()));
+create policy "owner reads bids" on public.bids for select using (public.owns_gig(gig_id));
 create policy "bidder edits open bid" on public.bids for update
   using (bidder_id = auth.uid() and status = 'submitted')
   with check (bidder_id = auth.uid() and status in ('submitted', 'withdrawn'));
 
 -- A gig owner may see bidders' professional details, but not their contact details until a bid is accepted.
-create policy "gig owner sees bidders" on public.profiles for select using (
-  exists (select 1 from public.bids b join public.gigs g on g.id = b.gig_id where b.bidder_id = profiles.id and g.posted_by = auth.uid()));
+create policy "gig owner sees bidders" on public.profiles for select using (public.is_my_bidder(id));
 
 create or replace function public.accept_bid(p_bid uuid) returns void
 language plpgsql security definer set search_path = public as $$

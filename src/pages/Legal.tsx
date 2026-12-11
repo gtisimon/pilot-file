@@ -57,6 +57,9 @@ export function TermsOfUse() {
         <li>Lets you book and pay for drone short courses delivered by Focus Air (SACAA/1174/ATO) and its partners.</li>
         <li>Provides a free electronic remote pilot logbook, free resources and course notes.</li>
         <li>Provides a jobs board and profiles that connect drone pilots with employers.</li>
+        <li>Provides a gigs marketplace where anyone can post a drone job and operators can quote for it.</li>
+        <li>Sells premium digital resources, such as guides and templates.</li>
+        <li>When switched on, provides a buy and sell section where users can list drone equipment for sale.</li>
       </ul>
       <p>We may add, change or remove features at any time. Free features are provided "as is" and may be changed or withdrawn without notice.</p>
 
@@ -91,6 +94,29 @@ export function TermsOfUse() {
         <li>Pilots are responsible for checking an employer and an opportunity before accepting work, and for operating only within their licence, ratings and the law.</li>
         <li>Employers may use pilot information only to consider them for work, must keep it confidential and secure, and may not copy, sell or market to pilots. Employers become responsible parties under POPIA for information they take off the Platform.</li>
         <li>Requests for staff or drone services sent through the Platform are enquiries only. Any service we supply is subject to a separate written quote and agreement.</li>
+      </ul>
+
+      <h2>6A. Gigs marketplace</h2>
+      <ul>
+        <li>Anyone with an account may post a drone job ("gig"). Operators may submit a quote ("bid"). Pilot File only introduces the parties. The contract for the work is between the client and the operator, who are each responsible for its terms, payment, insurance, tax and performance.</li>
+        <li>An operator who bids confirms that the work will be flown legally: by licensed remote pilots, with registered aircraft, under the operator certificate (ROC/UASOC) stated in the bid, and with any airspace or other approvals the job needs.</li>
+        <li>Clients must describe the job honestly, including site hazards, and must have the right to allow the flight and the capture of images or data at the site.</li>
+        <li>Contact details are shared between a client and an operator only once a bid is accepted. Do not use them for anything other than that job.</li>
+      </ul>
+
+      <h2>6B. Buy and sell</h2>
+      <ul>
+        <li>Sellers must own the item or have the right to sell it, and the item must not be stolen, counterfeit, under finance or unlawful to sell. Listings must be honest about condition, faults and what is included.</li>
+        <li>Pilot File is not a party to any sale, does not hold payment, and does not inspect, guarantee or warrant any item, seller or buyer. The sale and any warranty or return are between buyer and seller.</li>
+        <li>When a registered drone changes hands, the buyer and seller are responsible for updating the registration with SACAA.</li>
+        <li>We may remove a listing or suspend a user at any time, for example after a report of fraud or a stolen item, and may share information with the police when the law allows.</li>
+      </ul>
+
+      <h2>6C. Premium digital resources</h2>
+      <ul>
+        <li>Premium resources are licensed to you for your own personal and business use. You may not share, resell or publish them, in whole or in part.</li>
+        <li>Content is made available in your account as soon as payment clears. Where a cooling-off right under ECTA applies by law, you keep it. If an item is faulty or not as described, tell us within 14 days and we will fix it or refund you.</li>
+        <li>Resources are general guidance, as set out in section 8.</li>
       </ul>
 
       <h2>7. Acceptable use</h2>

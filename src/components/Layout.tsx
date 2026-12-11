@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useFeature } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
 import { cx } from './ui'
@@ -19,6 +20,7 @@ export function Logo({ light }: { light?: boolean }) {
 
 export default function Layout() {
   const { session, profile, signOut } = useAuth()
+  const market = useFeature('marketplace_enabled')
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
 
@@ -28,6 +30,7 @@ export default function Layout() {
       <NavLink to="/logbook" className={navCls} onClick={() => setOpen(false)}>Logbook</NavLink>
       <NavLink to="/jobs" className={navCls} onClick={() => setOpen(false)}>Jobs</NavLink>
       <NavLink to="/gigs" className={navCls} onClick={() => setOpen(false)}>Gigs</NavLink>
+      {(market || profile?.role === 'admin') && <NavLink to="/market" className={navCls} onClick={() => setOpen(false)}>Buy &amp; sell{!market && <span className="ml-1 rounded bg-amber-300 px-1 text-[10px] font-bold text-navy-900">PREVIEW</span>}</NavLink>}
       <NavLink to="/resources" className={navCls} onClick={() => setOpen(false)}>Resources</NavLink>
       {profile?.role === 'employer' && <NavLink to="/employer" className={navCls} onClick={() => setOpen(false)}>Employer</NavLink>}
       {profile?.role === 'admin' && <NavLink to="/admin" className={navCls} onClick={() => setOpen(false)}>Admin</NavLink>}

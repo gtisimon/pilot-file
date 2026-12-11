@@ -2,13 +2,16 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, fmtRange, levelLabel, rand, today } from '../lib/format'
 import { QualRow } from '../components/PilotProfile'
+import { setFeature } from '../lib/settings'
+import { photoUrl } from './Market'
+import { Link } from 'react-router-dom'
 import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 
 type Level = Tables<'course_levels'> & { course: { title: string; slug: string } }
 type Session = Tables<'sessions'> & { level: Level }
 type Booking = Tables<'bookings'> & { attendees: Tables<'attendees'>[]; session: Session }
 
-const TABS = { bookings: 'Bookings', dates: 'Course dates', courses: 'Courses and prices', requests: 'Requests', employers: 'Employers', documents: 'Verify documents', resources: 'Resources', users: 'Users' } as const
+const TABS = { bookings: 'Bookings', dates: 'Course dates', courses: 'Courses and prices', requests: 'Requests', employers: 'Employers', documents: 'Verify documents', resources: 'Resources', market: 'Buy and sell', users: 'Users', settings: 'Settings' } as const
 
 export default function Admin() {
   const [tab, setTab] = useState<keyof typeof TABS>('bookings')
@@ -28,6 +31,8 @@ export default function Admin() {
       {tab === 'documents' && <Documents />}
       {tab === 'resources' && <ResourcesAdmin />}
       {tab === 'users' && <Users />}
+      {tab === 'market' && <MarketAdmin />}
+      {tab === 'settings' && <Settings />}
     </>
   )
 }
@@ -320,62 +325,126 @@ function Employers() {
 }
 
 // ---------------------------------------------------------------- resources
-const blankRes = { title: '', category: 'Guides', summary: '', body: '', course_id: '', published: true, sort: 0 }
+const KINDS = ['Training', 'Tips', 'Guide', 'Checklist', 'Template', 'Video', 'Link'] as const
+const blankRes = {
+  title: '', kind: 'Guide', category: 'Guides', summary: '', body: '', course_id: '', published: true, sort: 0,
+  price: '', external_url: '', video_url: '', read_minutes: '', featured: false, locked: '',
+}
+type ResForm = typeof blankRes & { id?: string; file_path?: string | null }
+type Purchase = Tables<'resource_purchases'> & { resource: { title: string } | null }
+
 function ResourcesAdmin() {
   const [rows, setRows] = useState<Tables<'resources'>[] | null>(null)
   const [courses, setCourses] = useState<Tables<'courses'>[]>([])
-  const [form, setForm] = useState<(typeof blankRes & { id?: string; file_path?: string | null }) | null>(null)
+  const [sales, setSales] = useState<Purchase[]>([])
+  const [form, setForm] = useState<ResForm | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [err, setErr] = useState('')
-  const load = () => supabase.from('resources').select('*').order('sort').then(({ data }) => setRows(data ?? []))
+  const load = () => {
+    supabase.from('resources').select('*').order('sort').then(({ data }) => setRows(data ?? []))
+    supabase.from('resource_purchases').select('*, resource:resources(title)').eq('status', 'paid').order('paid_at', { ascending: false }).limit(200)
+      .then(({ data }) => setSales((data ?? []) as Purchase[]))
+  }
   useEffect(() => { load(); supabase.from('courses').select('*').order('number').then(({ data }) => setCourses(data ?? [])) }, [])
   const courseName = useMemo(() => new Map(courses.map((c) => [c.id, c.title])), [courses])
+  const salesTotal = sales.reduce((t, p) => t + p.amount_cents, 0)
+
+  async function edit(r: Tables<'resources'>) {
+    const { data: lk } = await supabase.from('resource_locked').select('body').eq('resource_id', r.id).maybeSingle()
+    setForm({
+      id: r.id, title: r.title, kind: r.kind, category: r.category, summary: r.summary, body: r.body, course_id: r.course_id ?? '',
+      published: r.published, sort: r.sort, file_path: r.file_path, price: r.price_cents ? String(r.price_cents / 100) : '',
+      external_url: r.external_url ?? '', video_url: r.video_url ?? '', read_minutes: r.read_minutes ? String(r.read_minutes) : '',
+      featured: r.featured, locked: lk?.body ?? '',
+    })
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault(); setErr('')
-    let file_path = form!.file_path ?? null
+    const f = form!
+    const price_cents = Math.round(Number(f.price || 0) * 100)
+    if (!Number.isFinite(price_cents) || price_cents < 0) return setErr('Enter a valid price, or leave it empty for free.')
+    if (price_cents > 0 && f.course_id) return setErr('Course notes are free for students. Clear the price or choose Everyone.')
+    let file_path = f.file_path ?? null
     if (file) {
       file_path = `${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, '_')}`
       const { error } = await supabase.storage.from('resources').upload(file_path, file)
       if (error) return setErr(error.message)
     }
-    const { id, ...rest } = form!
-    const row = { ...rest, course_id: rest.course_id || null, file_path }
-    const { error } = id ? await supabase.from('resources').update(row).eq('id', id) : await supabase.from('resources').insert(row)
-    if (error) return setErr(error.message)
+    const row = {
+      title: f.title, kind: f.kind, category: f.category, summary: f.summary, body: f.body, course_id: f.course_id || null,
+      published: f.published, sort: f.sort, file_path, price_cents, external_url: f.external_url || null, video_url: f.video_url || null,
+      read_minutes: f.read_minutes ? Number(f.read_minutes) : null, featured: f.featured, updated_at: new Date().toISOString(),
+    }
+    const res = f.id
+      ? await supabase.from('resources').update(row).eq('id', f.id).select('id').single()
+      : await supabase.from('resources').insert(row).select('id').single()
+    if (res.error) return setErr(res.error.message)
+    if (price_cents > 0 || f.locked) {
+      const { error } = await supabase.from('resource_locked').upsert({ resource_id: res.data.id, body: f.locked })
+      if (error) return setErr(error.message)
+    }
     setForm(null); setFile(null); load()
   }
 
   if (!rows) return <Loading />
-  if (form) return (
-    <Card className="mx-auto max-w-2xl">
-      <form onSubmit={save} className="space-y-3">
-        <Field label="Title"><Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Category"><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></Field>
-          <Field label="Who can see it"><Select value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}><option value="">Everyone (free resource)</option>{courses.map((c) => <option key={c.id} value={c.id}>Students of {c.title}</option>)}</Select></Field>
-        </div>
-        <Field label="Summary"><Input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></Field>
-        <Field label="Content" hint="Use ## for headings and - for bullet points."><Textarea rows={10} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></Field>
-        <Field label="Attach a file (optional)" hint={form.file_path ? `Current file: ${form.file_path}` : undefined}><Input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
-        <div className="flex gap-4 text-sm">
-          <label className="flex items-center gap-1"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} /> Published</label>
-          <label className="flex items-center gap-1">Order <Input className="!w-20 !py-1" type="number" value={form.sort} onChange={(e) => setForm({ ...form, sort: Number(e.target.value) })} /></label>
-        </div>
-        {err && <Alert kind="error">{err}</Alert>}
-        <div className="flex gap-2"><Button type="submit">Save</Button><Button type="button" variant="secondary" onClick={() => setForm(null)}>Cancel</Button></div>
-      </form>
-    </Card>
-  )
+  if (form) {
+    const paid = Number(form.price || 0) > 0
+    return (
+      <Card className="mx-auto max-w-2xl">
+        <form onSubmit={save} className="space-y-3">
+          <Field label="Title"><Input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} /></Field>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label="Type"><Select value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</Select></Field>
+            <Field label="Topic" hint="Groups items on the page"><Input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} /></Field>
+            <Field label="Price (R incl. VAT)" hint="Empty = free"><Input inputMode="decimal" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></Field>
+          </div>
+          <Field label="Who can see it"><Select value={form.course_id} onChange={(e) => setForm({ ...form, course_id: e.target.value })}><option value="">Everyone</option>{courses.map((c) => <option key={c.id} value={c.id}>Students of {c.title} only</option>)}</Select></Field>
+          <Field label="Summary"><Input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></Field>
+          <Field label={paid ? 'Preview (everyone sees this)' : 'Content'} hint="Use ## for headings, - for bullet points and | for tables."><Textarea rows={8} value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} /></Field>
+          {paid && <Field label="Full content (buyers only)"><Textarea rows={12} value={form.locked} onChange={(e) => setForm({ ...form, locked: e.target.value })} /></Field>}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Website link (optional)"><Input type="url" value={form.external_url} onChange={(e) => setForm({ ...form, external_url: e.target.value })} /></Field>
+            <Field label="Video link (optional)" hint="YouTube links play on the page"><Input type="url" value={form.video_url} onChange={(e) => setForm({ ...form, video_url: e.target.value })} /></Field>
+          </div>
+          <Field label="Attach a file (optional)" hint={form.file_path ? `Current file: ${form.file_path}` : paid ? 'Only buyers can download it.' : undefined}><Input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
+          <div className="flex flex-wrap gap-4 text-sm">
+            <label className="flex items-center gap-1"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} /> Published</label>
+            <label className="flex items-center gap-1"><input type="checkbox" checked={form.featured} onChange={(e) => setForm({ ...form, featured: e.target.checked })} /> Show under "Start here"</label>
+            <label className="flex items-center gap-1">Minutes <Input className="!w-20 !py-1" type="number" value={form.read_minutes} onChange={(e) => setForm({ ...form, read_minutes: e.target.value })} /></label>
+            <label className="flex items-center gap-1">Order <Input className="!w-20 !py-1" type="number" value={form.sort} onChange={(e) => setForm({ ...form, sort: Number(e.target.value) })} /></label>
+          </div>
+          {err && <Alert kind="error">{err}</Alert>}
+          <div className="flex gap-2"><Button type="submit">Save</Button><Button type="button" variant="secondary" onClick={() => setForm(null)}>Cancel</Button></div>
+        </form>
+      </Card>
+    )
+  }
   return (
     <div className="space-y-3">
-      <Button onClick={() => setForm({ ...blankRes })}>+ Add resource</Button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button onClick={() => setForm({ ...blankRes })}>+ Add resource</Button>
+        <p className="text-sm text-slate-600">Premium sales: <b>{sales.length}</b> · {rand(salesTotal)}
+          {sales.length > 0 && <button className="ml-2 font-semibold text-navy-600" onClick={() => download('premium-sales.csv', [
+            ['Reference', 'Resource', 'Email', 'Amount', 'Paid at', 'Paystack ref'],
+            ...sales.map((p) => [p.reference, p.resource?.title, p.email, (p.amount_cents / 100).toFixed(2), p.paid_at, p.paystack_reference]),
+          ])}>Download CSV</button>}
+        </p>
+      </div>
       {rows.map((r) => (
         <Card key={r.id} className="flex items-center justify-between gap-3">
-          <div><p className="font-semibold">{r.title} {!r.published && <Badge>Draft</Badge>}</p><p className="text-sm text-slate-600">{r.course_id ? `Students of ${courseName.get(r.course_id)}` : `Free · ${r.category}`}{r.file_path && ' · has file'}</p></div>
+          <div>
+            <p className="font-semibold">{r.title} {!r.published && <Badge>Draft</Badge>} {r.featured && <Badge tone="blue">Start here</Badge>}</p>
+            <p className="text-sm text-slate-600">{r.kind} · {r.category} · {r.course_id ? `Students of ${courseName.get(r.course_id)}` : r.price_cents ? rand(r.price_cents) : 'Free'}{r.file_path && ' · has file'}</p>
+          </div>
           <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setForm({ id: r.id, title: r.title, category: r.category, summary: r.summary, body: r.body, course_id: r.course_id ?? '', published: r.published, sort: r.sort, file_path: r.file_path })}>Edit</Button>
-            <Button variant="ghost" className="text-red-600" onClick={async () => { if (confirm('Delete this resource?')) { await supabase.from('resources').delete().eq('id', r.id); load() } }}>Delete</Button>
+            <Button variant="ghost" onClick={() => edit(r)}>Edit</Button>
+            <Button variant="ghost" className="text-red-600" onClick={async () => {
+              if (!confirm('Delete this resource?')) return
+              const { error } = await supabase.from('resources').delete().eq('id', r.id)
+              if (error) alert(error.message.includes('foreign key') ? 'People have bought this item. Untick Published instead of deleting it.' : error.message)
+              load()
+            }}>Delete</Button>
           </div>
         </Card>
       ))}
@@ -466,5 +535,90 @@ function Documents() {
         </div>
       ))}
     </div>
+  )
+}
+
+// ---------------------------------------------------------------- buy and sell moderation
+type ListingRow = Tables<'listings'> & { seller: { full_name: string; email: string | null } | null }
+type Report = Tables<'listing_reports'> & { listing: { title: string } | null }
+
+function MarketAdmin() {
+  const [rows, setRows] = useState<ListingRow[] | null>(null)
+  const [reports, setReports] = useState<Report[]>([])
+  const load = () => {
+    supabase.from('listings').select('*, seller:profiles(full_name, email)').order('created_at', { ascending: false }).limit(300)
+      .then(({ data }) => setRows((data ?? []) as ListingRow[]))
+    supabase.from('listing_reports').select('*, listing:listings(title)').eq('resolved', false).order('created_at', { ascending: false })
+      .then(({ data }) => setReports((data ?? []) as Report[]))
+  }
+  useEffect(() => { load() }, [])
+  async function setStatus(id: string, status: string) { await supabase.from('listings').update({ status }).eq('id', id); load() }
+  if (!rows) return <Loading />
+  return (
+    <div className="space-y-6">
+      {reports.length > 0 && (
+        <Card>
+          <h2 className="mb-2 font-bold text-navy-900">Reports to check ({reports.length})</h2>
+          <ul className="space-y-2 text-sm">
+            {reports.map((r) => (
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-2">
+                <span><Link to={`/market/${r.listing_id}`} className="font-semibold text-navy-600">{r.listing?.title}</Link>: {r.reason}</span>
+                <span className="flex gap-2">
+                  <Button variant="danger" onClick={async () => { await setStatus(r.listing_id, 'removed'); await supabase.from('listing_reports').update({ resolved: true }).eq('id', r.id); load() }}>Remove listing</Button>
+                  <Button variant="secondary" onClick={async () => { await supabase.from('listing_reports').update({ resolved: true }).eq('id', r.id); load() }}>Dismiss</Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {rows.length === 0 ? <Empty>No listings yet.</Empty> : (
+        <div className="space-y-2">
+          {rows.map((l) => (
+            <Card key={l.id} className="flex flex-wrap items-center gap-3">
+              <div className="h-14 w-16 shrink-0 overflow-hidden rounded bg-slate-100">{l.photos[0] && <img src={photoUrl(l.photos[0])} alt="" className="h-full w-full object-cover" />}</div>
+              <div className="min-w-0 flex-1">
+                <Link to={`/market/${l.id}`} className="font-semibold text-navy-900">{l.title}</Link> <Badge tone={l.status === 'removed' ? 'red' : l.status === 'active' ? 'green' : 'slate'}>{l.status}</Badge>
+                <p className="text-sm text-slate-600">{rand(l.price_cents)} · {l.category} · {l.seller?.full_name} ({l.seller?.email}) · {fmtDate(l.created_at)} · {l.views} views</p>
+              </div>
+              {l.status === 'removed'
+                ? <Button variant="secondary" onClick={() => setStatus(l.id, 'active')}>Restore</Button>
+                : <Button variant="ghost" className="text-red-600" onClick={() => setStatus(l.id, 'removed')}>Remove</Button>}
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------- settings
+function Settings() {
+  const [market, setMarket] = useState<boolean | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    supabase.from('site_settings').select('value').eq('key', 'marketplace_enabled').maybeSingle().then(({ data }) => setMarket(data?.value === true))
+  }, [])
+  if (market === null) return <Loading />
+  async function toggle() {
+    const next = !market
+    if (next && !confirm('Switch on Buy and sell for everyone?')) return
+    setBusy(true)
+    const { error } = await setFeature('marketplace_enabled', next)
+    setBusy(false)
+    if (error) alert(error.message); else setMarket(next)
+  }
+  return (
+    <Card className="max-w-2xl">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-semibold text-navy-900">Buy and sell section</p>
+          <p className="text-sm text-slate-600">{market
+            ? 'Live: everyone can see listings, and signed-in users can sell and send enquiries.'
+            : 'Off: only admins can see it (marked PREVIEW in the menu). Switch it on when you are ready to launch.'}</p>
+        </div>
+        <Button busy={busy} variant={market ? 'secondary' : 'primary'} onClick={toggle}>{market ? 'Switch off' : 'Switch on'}</Button>
+      </div>
+    </Card>
   )
 }

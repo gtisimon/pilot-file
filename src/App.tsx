@@ -20,6 +20,7 @@ import EmployerPage from './pages/Employer'
 import Admin from './pages/Admin'
 import Hire from './pages/Hire'
 import Gigs, { GigDetail, GigNew } from './pages/Gigs'
+import Market, { MarketDetail, MarketEdit } from './pages/Market'
 import { Empty } from './components/ui'
 
 // In the mobile app, links back from Paystack or email (pilotfile.co.za/...) open the matching screen.
@@ -62,6 +63,10 @@ export default function App() {
             <Route path="gigs/new" element={<RequireAuth><GigNew /></RequireAuth>} />
             <Route path="gigs/:id" element={<GigDetail />} />
             <Route path="jobs/:id" element={<JobDetail />} />
+            <Route path="market" element={<Market />} />
+            <Route path="market/new" element={<RequireAuth><MarketEdit /></RequireAuth>} />
+            <Route path="market/:id" element={<MarketDetail />} />
+            <Route path="market/:id/edit" element={<RequireAuth><MarketEdit /></RequireAuth>} />
             <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="logbook" element={<RequireAuth><Logbook /></RequireAuth>} />
             <Route path="employer" element={<RequireAuth><EmployerPage /></RequireAuth>} />
