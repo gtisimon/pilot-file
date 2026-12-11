@@ -69,6 +69,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"bids": {
+                  Row: {
+                    "amount_cents": number,"bidder_id": string,"company_name": string | null,"created_at": string,"gig_id": string,"id": string,"includes_vat": boolean,"message": string,"notified": (string)[],"operator_certificate": string,"status": string,"timeline": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"bidder_id"?: string,"company_name"?: string | null,"created_at"?: string,"gig_id": string,"id"?: string,"includes_vat"?: boolean,"message": string,"notified"?: (string)[],"operator_certificate": string,"status"?: string,"timeline"?: string | null
+                  }
+                  Update: {
+                    "amount_cents"?: number,"bidder_id"?: string,"company_name"?: string | null,"created_at"?: string,"gig_id"?: string,"id"?: string,"includes_vat"?: boolean,"message"?: string,"notified"?: (string)[],"operator_certificate"?: string,"status"?: string,"timeline"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bids_bidder_id_fkey"
+      columns: ["bidder_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bids_gig_id_fkey"
+      columns: ["gig_id"]
+isOneToOne: false
+      referencedRelation: "gigs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"bookings": {
                   Row: {
                     "amount_cents": number,"company": string | null,"contact_name": string,"created_at": string,"email": string,"emails_sent": (string)[],"hold_expires_at": string | null,"id": string,"notes": string | null,"paid_at": string | null,"payment_method": string,"paystack_reference": string | null,"phone": string,"reference": string,"seats": number,"session_id": string,"status": string,"user_id": string | null,"vat_number": string | null
@@ -164,6 +190,26 @@ isOneToOne: false
                     {
       foreignKeyName: "experience_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gigs": {
+                  Row: {
+                    "budget": string | null,"category": string,"closes_on": string | null,"created_at": string,"deliverables": string | null,"description": string,"flexible_date": boolean,"id": string,"location": string,"posted_by": string,"preferred_date": string | null,"status": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "budget"?: string | null,"category": string,"closes_on"?: string | null,"created_at"?: string,"deliverables"?: string | null,"description": string,"flexible_date"?: boolean,"id"?: string,"location": string,"posted_by"?: string,"preferred_date"?: string | null,"status"?: string,"title": string
+                  }
+                  Update: {
+                    "budget"?: string | null,"category"?: string,"closes_on"?: string | null,"created_at"?: string,"deliverables"?: string | null,"description"?: string,"flexible_date"?: boolean,"id"?: string,"location"?: string,"posted_by"?: string,"preferred_date"?: string | null,"status"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gigs_posted_by_fkey"
+      columns: ["posted_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -339,7 +385,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "can_view_pilot":
+            "accept_bid":
+{ Args: { "p_bid": string }; Returns: undefined
+                           },
+"can_view_pilot":
 { Args: { "p_pilot": string }; Returns: boolean
                            },
 "create_booking":
@@ -350,6 +399,16 @@ isOneToOne: false
 "get_booking":
 { Args: { "p_reference": string }; Returns: {
               "amount_cents": number,"contact_name": string,"course_title": string,"email": string,"end_date": string,"hold_expires_at": string,"level_name": string,"payment_method": string,"reference": string,"seats": number,"start_date": string,"status": string,"venue": string
+            }[]
+                           },
+"gig_bid_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "bids": number,"gig_id": string
+            }[]
+                           },
+"gig_contacts":
+{ Args: { "p_gig": string }; Returns: {
+              "company_name": string,"pilot_email": string,"pilot_name": string,"pilot_phone": string,"poster_email": string,"poster_name": string,"poster_phone": string
             }[]
                            },
 "is_admin":

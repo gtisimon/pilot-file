@@ -27,6 +27,7 @@ export default function Layout() {
       <NavLink to="/courses" className={navCls} onClick={() => setOpen(false)}>Courses</NavLink>
       <NavLink to="/logbook" className={navCls} onClick={() => setOpen(false)}>Logbook</NavLink>
       <NavLink to="/jobs" className={navCls} onClick={() => setOpen(false)}>Jobs</NavLink>
+      <NavLink to="/gigs" className={navCls} onClick={() => setOpen(false)}>Gigs</NavLink>
       <NavLink to="/resources" className={navCls} onClick={() => setOpen(false)}>Resources</NavLink>
       {profile?.role === 'employer' && <NavLink to="/employer" className={navCls} onClick={() => setOpen(false)}>Employer</NavLink>}
       {profile?.role === 'admin' && <NavLink to="/admin" className={navCls} onClick={() => setOpen(false)}>Admin</NavLink>}

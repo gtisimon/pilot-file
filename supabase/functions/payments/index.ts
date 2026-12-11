@@ -3,7 +3,7 @@
 // Body: { action: "start" | "verify" | "admin-mark-paid", reference: string, callback_url?: string }
 //    or { action: "staff-request", request_id: string }
 import {
-  adminClient, applySuccessfulCharge, cors, env, json, loadBooking, notifyStaffRequest, paystack, sendConfirmation, sendInvoiceRequest,
+  adminClient, applySuccessfulCharge, cors, env, json, loadBooking, notifyBid, notifyStaffRequest, paystack, sendConfirmation, sendInvoiceRequest,
 } from "../_shared/booking.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -12,8 +12,14 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
 
   try {
-    const { action, reference, callback_url, request_id } = await req.json();
+    const { action, reference, callback_url, request_id, bid_id } = await req.json();
     const db = adminClient();
+
+    if (action === "bid-placed" || action === "bid-accepted") {
+      if (typeof bid_id !== "string") return json({ error: "bid_id is required" }, 400);
+      await notifyBid(db, bid_id, action);
+      return json({ ok: true });
+    }
 
     if (action === "staff-request") {
       if (typeof request_id !== "string") return json({ error: "request_id is required" }, 400);

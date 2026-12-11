@@ -218,3 +218,27 @@ export async function notifyStaffRequest(db: SupabaseClient, id: string) {
     `<p>Hi ${esc(r.contact_name)}, thanks for your ${esc(r.request_type.toLowerCase())} request. We'll be in touch within one working day.</p>${table}`));
   await db.from("staff_requests").update({ emailed: true }).eq("id", id);
 }
+
+// ---------------------------------------------------------------- gigs
+/** Emails the gig owner about a new bid, or both sides when a bid is accepted. Each email goes once. */
+export async function notifyBid(db: SupabaseClient, bidId: string, kind: "bid-placed" | "bid-accepted") {
+  const { data: b } = await db.from("bids")
+    .select("*, gig:gigs(id, title, status, poster:profiles(full_name, email, phone)), bidder:profiles(full_name, email, phone)")
+    .eq("id", bidId).maybeSingle();
+  if (!b || b.notified.includes(kind)) return;
+  if (kind === "bid-accepted" && b.status !== "accepted") return;
+  const site = env("SITE_URL", "https://pilotfile.co.za");
+  const link = `${site}/gigs/${b.gig.id}`;
+  const amount = rand(b.amount_cents) + (b.includes_vat ? " incl. VAT" : " excl. VAT");
+  if (kind === "bid-placed") {
+    await sendEmail([b.gig.poster.email], `New bid on "${b.gig.title}": ${amount}`,
+      layout("You have a new bid", `<p>${esc(b.company_name || b.bidder.full_name)} has bid <b>${amount}</b> on your job "${esc(b.gig.title)}".</p><p><a href="${link}">Compare bids and choose one</a></p>`));
+  } else {
+    const contact = (n: string, e: string, p: string | null) => `${esc(n)}<br/><a href="mailto:${esc(e)}">${esc(e)}</a>${p ? `<br/>${esc(p)}` : ""}`;
+    await sendEmail([b.bidder.email], `Your bid on "${b.gig.title}" was accepted`,
+      layout("Your bid was accepted", `<p>Contact the client to arrange the work:</p><p>${contact(b.gig.poster.full_name, b.gig.poster.email, b.gig.poster.phone)}</p><p><a href="${link}">View the job</a></p>`));
+    await sendEmail([b.gig.poster.email], `You accepted a bid on "${b.gig.title}"`,
+      layout("Bid accepted", `<p>You accepted ${amount} from:</p><p>${contact(b.company_name || b.bidder.full_name, b.bidder.email, b.bidder.phone)}</p><p>Operator certificate: ${esc(b.operator_certificate)}</p><p>Agree the scope, price and insurance in writing before the work starts.</p>`));
+  }
+  await db.from("bids").update({ notified: [...b.notified, kind] }).eq("id", bidId);
+}
