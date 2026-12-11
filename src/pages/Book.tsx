@@ -20,6 +20,7 @@ export default function Book() {
   const [agree, setAgree] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [ref, setRef] = useState<string | null>(null) // set once the seat is held, so a retry doesn't double-book
 
   useEffect(() => {
     supabase.from('upcoming_sessions').select('*').eq('id', sessionId!).maybeSingle().then(({ data }) => setS(data))
@@ -45,43 +46,56 @@ export default function Book() {
     if (!agree) return setError('Please accept the booking terms.')
     setBusy(true)
     try {
-      const { data, error } = await supabase.rpc('create_booking', {
-        p_session_id: s!.id!,
-        p_contact_name: contact.name,
-        p_email: contact.email,
-        p_phone: contact.phone,
-        p_company: contact.company,
-        p_vat_number: contact.vat,
-        p_payment_method: method,
-        p_attendees: attendees.map((a) => ({ full_name: a.full_name, email: a.email })),
-      })
-      if (error) throw new Error(error.message)
-      const ref = data![0].reference
+      let reference = ref
+      if (!reference) {
+        const { data, error } = await supabase.rpc('create_booking', {
+          p_session_id: s!.id!,
+          p_contact_name: contact.name,
+          p_email: contact.email,
+          p_phone: contact.phone,
+          p_company: contact.company,
+          p_vat_number: contact.vat,
+          p_payment_method: method,
+          p_attendees: attendees.map((a) => ({ full_name: a.full_name, email: a.email })),
+        })
+        if (error) throw new Error(error.message)
+        reference = data![0].reference
+        setRef(reference)
+      }
+      const r = reference!
+      if (method === 'invoice') {
+        // The seat is held either way; the email is a courtesy and is retried from the booking page.
+        await payments({ action: 'start', reference: r }).catch(() => undefined)
+        return nav(`/booking/${r}`)
+      }
       const native = Capacitor.isNativePlatform()
       const res = await payments<{ authorization_url?: string }>({
         action: 'start',
-        reference: ref,
-        callback_url: `${native ? import.meta.env.VITE_SITE_URL : window.location.origin}/booking/${ref}`,
+        reference: r,
+        callback_url: `${native ? import.meta.env.VITE_SITE_URL : window.location.origin}/booking/${r}`,
       })
       if (res.authorization_url) {
         if (native) {
           await Browser.open({ url: res.authorization_url })
-          nav(`/booking/${ref}?watch=1`)
+          nav(`/booking/${r}?watch=1`)
         } else {
           window.location.href = res.authorization_url
         }
       } else {
-        nav(`/booking/${ref}`)
+        nav(`/booking/${r}`)
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      const m = err instanceof Error ? err.message : ''
+      setError(ref || m.includes('non-2xx')
+        ? 'Your seat is held, but we could not open the payment page. Please try again in a moment.'
+        : m || 'Something went wrong. Please try again.')
       setBusy(false)
     }
   }
 
   return (
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_360px]">
-      <div className="space-y-6">
+      <fieldset disabled={!!ref} className="min-w-0 space-y-6">
         <div>
           <Link to={`/courses/${s.course_slug}`} className="text-sm text-navy-600">← Back to course</Link>
           <h1 className="mt-2 text-2xl font-extrabold text-navy-900">Book: {levelLabel(s.course_title!, s.level_name!)}</h1>
@@ -131,7 +145,7 @@ export default function Book() {
             <Field label="Company VAT number (optional)"><Input value={contact.vat} onChange={(e) => setContact({ ...contact, vat: e.target.value })} /></Field>
           )}
         </Card>
-      </div>
+      </fieldset>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
         <Card className="space-y-4">
@@ -147,6 +161,7 @@ export default function Book() {
             <span>I accept the <Link to="/terms" target="_blank" className="text-navy-600 underline">booking terms and refund policy</Link>.</span>
           </label>
           {error && <Alert kind="error">{error}</Alert>}
+          {ref && <p className="text-xs text-slate-500">Seat held under booking {ref}.</p>}
           <Button type="submit" busy={busy} className="w-full">{method === 'card' ? `Pay ${rand(total)}` : 'Hold my seat'}</Button>
           {method === 'card' && <p className="text-center text-xs text-slate-500">You'll pay on Paystack's secure page. We never see your card details.</p>}
         </Card>

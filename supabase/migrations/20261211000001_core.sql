@@ -48,7 +48,8 @@ create trigger on_auth_user_created after insert on auth.users
 create or replace function public.guard_profile_role() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.role is distinct from old.role and not public.is_admin() then
+  -- auth.uid() is null for trusted server-side changes (SQL editor, service role), e.g. making the first admin.
+  if new.role is distinct from old.role and auth.uid() is not null and not public.is_admin() then
     if not (old.role = 'pilot' and new.role = 'employer') and not (old.role = 'employer' and new.role = 'pilot') then
       raise exception 'Only an admin can change this role';
     end if;
@@ -309,7 +310,7 @@ create table public.jobs (
 create table public.applications (
   id uuid primary key default gen_random_uuid(),
   job_id uuid not null references public.jobs (id) on delete cascade,
-  pilot_id uuid not null references auth.users (id) on delete cascade default auth.uid(),
+  pilot_id uuid not null references public.profiles (id) on delete cascade default auth.uid(),
   cover_note text,
   status text not null default 'submitted' check (status in ('submitted', 'shortlisted', 'declined', 'hired')),
   created_at timestamptz not null default now(),

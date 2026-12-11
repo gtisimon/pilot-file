@@ -71,7 +71,17 @@ export default function Logbook() {
       {entries.length === 0 ? (
         <Empty>No flights logged yet. Tap "Log a flight" after your next session.</Empty>
       ) : (
-        <Card className="overflow-x-auto !p-0">
+        <>
+        <div className="space-y-2 sm:hidden">
+          {entries.map((e) => (
+            <button key={e.id} onClick={() => setEditing(e)} className="w-full rounded-xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200">
+              <div className="flex justify-between"><span className="font-semibold text-navy-900">{e.aircraft}</span><span className="font-bold">{hours(e.minutes)}</span></div>
+              <p className="text-sm text-slate-600">{fmtDate(e.flight_date)} · {e.role} · {e.operation} · {e.day_night}{e.flights > 1 ? ` · ${e.flights} flights` : ''}</p>
+              {(e.location || e.remarks) && <p className="truncate text-xs text-slate-500">{[e.location, e.remarks].filter(Boolean).join(' · ')}</p>}
+            </button>
+          ))}
+        </div>
+        <Card className="hidden overflow-x-auto !p-0 sm:block">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>{['Date', 'Aircraft', 'Reg', 'Role', 'Location', 'Ops', 'Flights', 'Time', 'Remarks'].map((h) => <th key={h} className="px-3 py-2">{h}</th>)}</tr>
@@ -93,6 +103,7 @@ export default function Logbook() {
             </tbody>
           </table>
         </Card>
+        </>
       )}
       <p className="mt-4 text-xs text-slate-500">Keep your logbook in line with SACAA Part 101 requirements. Pilot File is a record-keeping tool; check with your ATO or operator what your official logbook must contain.</p>
     </>

@@ -27,6 +27,8 @@ export default function BookingStatus() {
     let stop = false
     ;(async () => {
       let status = await load()
+      // Make sure the EFT hold email went out (the server only sends it once).
+      if (status === 'awaiting_eft') payments({ action: 'start', reference }).catch(() => undefined)
       // Coming back from Paystack (or watching from the app): check the payment for up to about two minutes.
       const returning = params.has('reference') || params.has('trxref') || params.has('watch')
       if (status === 'pending' && returning) {
