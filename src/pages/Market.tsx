@@ -150,7 +150,7 @@ function ListingView() {
   }
   useEffect(() => {
     load()
-    if (id) supabase.rpc('count_listing_view', { p_listing: id })
+    if (id && session) supabase.rpc('count_listing_view', { p_listing: id })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, session])
 
