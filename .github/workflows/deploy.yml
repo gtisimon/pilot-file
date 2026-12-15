@@ -3,8 +3,10 @@
 # Each site only deploys once its secrets are set (Settings > Secrets and variables > Actions):
 #   CO_ZA_FTP_HOST, CO_ZA_FTP_USER, CO_ZA_FTP_PASSWORD   (pilotfile.co.za)
 #   APP_FTP_HOST,   APP_FTP_USER,   APP_FTP_PASSWORD     (pilotfile.app)
+# SSH/SFTP must first be switched on for each hosting package by xneelo (free, on request; off by default).
 # Optional repository variables (Settings > Secrets and variables > Actions > Variables):
-#   FTP_PROTOCOL  sftp (default, port 22) or ftps (FTP over TLS, port 21)
+#   FTP_PROTOCOL  sftp (default) or ftps (FTP over TLS, port 21)
+#   FTP_PORT  SFTP port, default 2222 (xneelo runs SSH/SFTP on 2222, as in the Flight File deploy)
 #   FTP_REMOTE_DIR  folder on the server, default public_html
 name: Deploy website
 
@@ -17,12 +19,15 @@ concurrency:
   group: deploy-website
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -55,6 +60,7 @@ jobs:
           USER: ${{ matrix.site == 'co_za' && secrets.CO_ZA_FTP_USER || secrets.APP_FTP_USER }}
           PASS: ${{ matrix.site == 'co_za' && secrets.CO_ZA_FTP_PASSWORD || secrets.APP_FTP_PASSWORD }}
           PROTOCOL: ${{ vars.FTP_PROTOCOL || 'sftp' }}
+          PORT: ${{ vars.FTP_PORT || '2222' }}
           REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR || 'public_html' }}
         run: |
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then
@@ -66,7 +72,7 @@ jobs:
             URL="ftp://$HOST"
             SETTINGS="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:passive-mode true;"
           else
-            URL="sftp://$HOST"
+            URL="sftp://$HOST:$PORT"
             SETTINGS="set sftp:auto-confirm yes;"
           fi
           # Uploads new and changed files only. Nothing on the server is deleted.
