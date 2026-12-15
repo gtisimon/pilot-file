@@ -5,7 +5,7 @@
 @import "@fontsource/barlow-condensed/700.css";
 
 @theme {
-  /* Pilot File palette: night-sky navy, runway amber, instrument blue */
+  /* Pilot File palette: night-sky navy with a rust accent (Simon chose rust, 2026-12-15). The accent tokens keep the name "amber-brand". */
   --color-ink: #060c1a;
   --color-navy-50: #eef3fc;
   --color-navy-100: #d9e3f6;
@@ -18,12 +18,12 @@
   --color-navy-800: #142a59;
   --color-navy-900: #0c1a38;
   --color-navy-950: #08122a;
-  --color-amber-brand: #f6a823;
-  --color-amber-soft: #ffd27a;
-  --color-sky-brand: #f6a823;
-  --color-accent-deep: #c77a06;
-  --color-accent-wash: #fff8eb;
-  --color-on-accent: #060c1a;
+  --color-amber-brand: #b84a12;
+  --color-amber-soft: #ec9566;
+  --color-sky-brand: #b84a12;
+  --color-accent-deep: #8a360b;
+  --color-accent-wash: #fcefe8;
+  --color-on-accent: #ffffff;
   --color-paper: #f4f6fa;
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: "Barlow Condensed", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -38,30 +38,10 @@
   @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(52 211 153 / 0); } }
 }
 
-/* Accent colour options (preview with ?accent=<name>) */
-html[data-accent="teal"] { --color-amber-brand: #2dd4bf; --color-amber-soft: #99f6e4; --color-sky-brand: #2dd4bf; --color-accent-deep: #0d9488; --color-accent-wash: #effdfa; }
-html[data-accent="sky"] { --color-amber-brand: #38bdf8; --color-amber-soft: #a5e3ff; --color-sky-brand: #38bdf8; --color-accent-deep: #0284c7; --color-accent-wash: #eef9ff; }
-html[data-accent="coral"] { --color-amber-brand: #ff6b4a; --color-amber-soft: #ffb29f; --color-sky-brand: #ff6b4a; --color-accent-deep: #d9381e; --color-accent-wash: #fff3f0; }
-html[data-accent="gold"] { --color-amber-brand: #f5b301; --color-amber-soft: #ffe08a; --color-sky-brand: #f5b301; --color-accent-deep: #a87800; --color-accent-wash: #fffaeb; }
-html[data-accent="tangerine"] { --color-amber-brand: #ff8a1f; --color-amber-soft: #ffc38f; --color-sky-brand: #ff8a1f; --color-accent-deep: #c25e00; --color-accent-wash: #fff5eb; }
-html[data-accent="safety"] { --color-amber-brand: #ff6a00; --color-amber-soft: #ffaa70; --color-sky-brand: #ff6a00; --color-accent-deep: #c44e00; --color-accent-wash: #fff2ea; }
-html[data-accent="burnt"] { --color-amber-brand: #e2621b; --color-amber-soft: #f4a77a; --color-sky-brand: #e2621b; --color-accent-deep: #a9440c; --color-accent-wash: #fdf2eb; }
-html[data-accent="lime"] { --color-amber-brand: #a3e635; --color-amber-soft: #d9f99d; --color-sky-brand: #a3e635; --color-accent-deep: #4d7c0f; --color-accent-wash: #f6fde9; }
-html[data-accent="neon"] { --color-amber-brand: #4ade80; --color-amber-soft: #a7f3c4; --color-sky-brand: #4ade80; --color-accent-deep: #15803d; --color-accent-wash: #effdf4; }
-html[data-accent="emerald"] { --color-amber-brand: #10b981; --color-amber-soft: #6ee7b7; --color-sky-brand: #10b981; --color-accent-deep: #047857; --color-accent-wash: #ecfdf5; }
-html[data-accent="jade"] { --color-amber-brand: #00a37a; --color-amber-soft: #5fd4b0; --color-sky-brand: #00a37a; --color-accent-deep: #00704f; --color-accent-wash: #e9faf4; }
-html[data-accent="deep-tangerine"] { --color-amber-brand: #e0700a; --color-amber-soft: #ffb36b; --color-sky-brand: #e0700a; --color-accent-deep: #a84f00; --color-accent-wash: #fff4ea; --color-on-accent: #ffffff; }
-html[data-accent="burnt-deep"] { --color-amber-brand: #cc5500; --color-amber-soft: #f59a5c; --color-sky-brand: #cc5500; --color-accent-deep: #963d00; --color-accent-wash: #fdf1e9; --color-on-accent: #ffffff; }
-html[data-accent="rust"] { --color-amber-brand: #b84a12; --color-amber-soft: #ec9566; --color-sky-brand: #b84a12; --color-accent-deep: #8a360b; --color-accent-wash: #fcefe8; --color-on-accent: #ffffff; }
-html[data-accent="sienna"] { --color-amber-brand: #9e3d0f; --color-amber-soft: #e08458; --color-sky-brand: #9e3d0f; --color-accent-deep: #752c09; --color-accent-wash: #fbeee7; --color-on-accent: #ffffff; }
-html[data-accent="green600"] { --color-amber-brand: #16a34a; --color-amber-soft: #6fdc95; --color-sky-brand: #16a34a; --color-accent-deep: #126e34; --color-accent-wash: #edfbf2; --color-on-accent: #ffffff; }
-html[data-accent="forest"] { --color-amber-brand: #15803d; --color-amber-soft: #5fcf86; --color-sky-brand: #15803d; --color-accent-deep: #0f5c2b; --color-accent-wash: #ebf8f0; --color-on-accent: #ffffff; }
-html[data-accent="deep-emerald"] { --color-amber-brand: #047857; --color-amber-soft: #4fd1a5; --color-sky-brand: #047857; --color-accent-deep: #035c43; --color-accent-wash: #e8f7f1; --color-on-accent: #ffffff; }
-html[data-accent="pine"] { --color-amber-brand: #0b6b4f; --color-amber-soft: #4cc49c; --color-sky-brand: #0b6b4f; --color-accent-deep: #084f3a; --color-accent-wash: #e7f5ef; --color-on-accent: #ffffff; }
 
 html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 body { @apply bg-paper text-slate-900 antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }
-::selection { @apply bg-amber-brand text-ink; }
+::selection { @apply bg-amber-brand text-white; }
 
 .font-display { font-family: var(--font-display); letter-spacing: 0.005em; }
 .display { font-family: var(--font-display); @apply font-bold uppercase leading-[0.92] tracking-tight; }
