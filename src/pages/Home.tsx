@@ -69,6 +69,13 @@ export default function Home() {
               {['Drone Intro', 'Film & Media', 'Survey & Mapping', 'Dock Operations', 'Drone Care'].map((c, i) => (
                 <span key={c} className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2.5 text-sm font-semibold ring-1 ring-white/10"><span className="font-display text-amber-brand">0{i + 1}</span>{c}</span>
               ))}
+              <span className="flex items-center justify-between gap-2 rounded-lg bg-amber-brand px-3 py-2.5 text-sm font-bold text-on-accent">Book now<ArrowRight size={15} /></span>
+            </div>
+            <div className="mt-6 flex items-center justify-center">
+              <span className="flex items-center gap-4 rounded-2xl bg-white px-5 py-3 shadow-card">
+                <img src="/img/focus-air-logo.webp" alt="Focus Air" width={655} height={358} className="h-12 w-auto" />
+                <span className="border-l border-slate-200 pl-4 text-left text-xs font-semibold leading-snug text-slate-600">Courses run by<br /><b className="text-navy-900">Focus Air</b> SACAA/1174/ATO</span>
+              </span>
             </div>
           </Feature>
           <Feature to="/logbook" className="md:col-span-2" icon={BookOpen} title="Free logbook" text="SACAA Part 101 logbook on your phone. Works offline, totals by aircraft, BVLOS and night." />

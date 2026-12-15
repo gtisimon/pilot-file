@@ -90,7 +90,7 @@ with c as (
    '4-drone-dock-operations-course-syllabus.pdf'),
   ('drone-care-maintenance', 5, 'Drone Care & Basic Maintenance Course',
    'Look after the aircraft and it will look after the job.',
-   'A one-day practical course on keeping a drone airworthy between services: batteries, firmware, cleaning, inspection, calibration, storage and record-keeping.',
+   'A practical course on keeping a drone airworthy between services: batteries, firmware, cleaning, inspection, calibration, storage and record-keeping. The Basic course covers the essentials in two days; the Advanced course adds three days of deeper maintenance work and a final project.',
    array['Drone owners and pilots', 'Companies running their own drone fleet',
          'Field crews working in dust, heat, humidity or at the coast'],
    array['No experience needed'],
@@ -141,7 +141,8 @@ from c join (values
           'Use the platform''s advanced functions: live-stream forwarding, cloud mapping, thermal tasks and multi-dock management',
           'Design mission sets for security, inspection and progress-monitoring scenarios',
           'Carry out scheduled dock maintenance and manage firmware'], 1),
-  ('drone-care-maintenance', 'Course', 1, 250000, 'Classroom and hands-on workshop', array[]::text[], 0)
+  ('drone-care-maintenance', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 hands-on workshop', array[]::text[], 0),
+  ('drone-care-maintenance', 'Advanced', 5, 975000, 'Basic programme plus three days of advanced maintenance and repair work and a final project', array[]::text[], 1)
 ) as v(slug, name, days, price_cents, format, extra, sort) on v.slug = c.slug
 where not exists (select 1 from public.course_levels l where l.course_id = c.id and l.name = v.name);
 
