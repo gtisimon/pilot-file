@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Box, Clock, Info } from 'lucide-react'
 import { supabase, type Tables } from '../lib/supabase'
 import { rand } from '../lib/format'
-import { allPosters, courseImage } from '../lib/courseArt'
+import { allPosters, courseImage, courseImagePos } from '../lib/courseArt'
 import { PosterCard } from '../components/Posters'
 import { Eyebrow, Loading, PageHero } from '../components/ui'
 
@@ -29,7 +29,7 @@ export default function Courses() {
             return (
               <Link key={c.id} to={`/courses/${c.slug}`} className={`group flex flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift ${i === 0 ? 'md:col-span-2 md:flex-row' : ''}`}>
                 <div className={`relative overflow-hidden bg-navy-900 ${i === 0 ? 'h-56 md:h-auto md:w-1/2' : 'h-48'}`}>
-                  {img ? <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <><div className="absolute inset-0 bg-contours" /><div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-amber-brand/25 blur-3xl" /><Box className="absolute right-8 top-1/2 h-28 w-28 -translate-y-1/2 text-amber-brand/80" strokeWidth={1.2} /></>}
+                  {img ? <img src={img} alt="" loading="lazy" style={{ objectPosition: courseImagePos[c.slug] }} className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <><div className="absolute inset-0 bg-contours" /><div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-amber-brand/25 blur-3xl" /><Box className="absolute right-8 top-1/2 h-28 w-28 -translate-y-1/2 text-amber-brand/80" strokeWidth={1.2} /></>}
                   <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />
                   <span className="display absolute bottom-3 left-5 text-7xl text-white/90">0{c.number}</span>
                   <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-navy-900 backdrop-blur">From {rand(from)}</span>

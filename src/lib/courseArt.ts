@@ -3,7 +3,14 @@ export const courseImage: Record<string, string | undefined> = {
   'drone-intro': '/img/pilot-flying.webp',
   'film-and-media': '/img/durban-harbour-aerial.webp',
   'survey-mapping-inspections': '/img/offshore-inspection.webp',
-  'drone-care-maintenance': '/img/classroom-virginia.webp',
+  'drone-dock-operations': '/img/dji-dock3-m4td.webp', // DJI press image (Simon: resellers may use DJI images)
+  'drone-care-maintenance': '/img/drone-repair-workbench.webp', // Simon's own photo (Mavic 2 stripped down)
+}
+
+// Where to anchor each photo when it is cropped (CSS object-position).
+export const courseImagePos: Record<string, string | undefined> = {
+  'drone-dock-operations': '60% 74%',
+  'drone-care-maintenance': '50% 56%',
 }
 
 // Course posters (1080x1350) from the training pack. A .jpg copy sits beside each .webp for download.

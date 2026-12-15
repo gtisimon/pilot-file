@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Backpack, Check, Clock, FileDown, MapPin, PackageCheck, Target, UserCheck, Users } from 'lucide-react'
 import { supabase, type Tables, type Views } from '../lib/supabase'
 import { fmtRange, rand } from '../lib/format'
-import { courseImage, coursePoster } from '../lib/courseArt'
+import { courseImage, courseImagePos, coursePoster } from '../lib/courseArt'
 import { PosterCard } from '../components/Posters'
 import { Badge, ButtonLink, Card, DateBlock, Empty, Loading, Seats } from '../components/ui'
 
@@ -50,7 +50,7 @@ export default function CourseDetail() {
   return (
     <>
       <section className="bleed -mt-8 mb-10 overflow-hidden bg-navy-950 text-white">
-        {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />}
+        {img && <img src={img} alt="" style={{ objectPosition: courseImagePos[course.slug] }} className="absolute inset-0 h-full w-full object-cover opacity-50" />}
         <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/50" />
         <div className="absolute inset-0 bg-contours opacity-60" />
         <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-8 sm:pb-16">
