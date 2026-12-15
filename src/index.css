@@ -23,6 +23,7 @@
   --color-sky-brand: #f6a823;
   --color-accent-deep: #c77a06;
   --color-accent-wash: #fff8eb;
+  --color-on-accent: #060c1a;
   --color-paper: #f4f6fa;
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: "Barlow Condensed", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -49,6 +50,14 @@ html[data-accent="lime"] { --color-amber-brand: #a3e635; --color-amber-soft: #d9
 html[data-accent="neon"] { --color-amber-brand: #4ade80; --color-amber-soft: #a7f3c4; --color-sky-brand: #4ade80; --color-accent-deep: #15803d; --color-accent-wash: #effdf4; }
 html[data-accent="emerald"] { --color-amber-brand: #10b981; --color-amber-soft: #6ee7b7; --color-sky-brand: #10b981; --color-accent-deep: #047857; --color-accent-wash: #ecfdf5; }
 html[data-accent="jade"] { --color-amber-brand: #00a37a; --color-amber-soft: #5fd4b0; --color-sky-brand: #00a37a; --color-accent-deep: #00704f; --color-accent-wash: #e9faf4; }
+html[data-accent="deep-tangerine"] { --color-amber-brand: #e0700a; --color-amber-soft: #ffb36b; --color-sky-brand: #e0700a; --color-accent-deep: #a84f00; --color-accent-wash: #fff4ea; --color-on-accent: #ffffff; }
+html[data-accent="burnt-deep"] { --color-amber-brand: #cc5500; --color-amber-soft: #f59a5c; --color-sky-brand: #cc5500; --color-accent-deep: #963d00; --color-accent-wash: #fdf1e9; --color-on-accent: #ffffff; }
+html[data-accent="rust"] { --color-amber-brand: #b84a12; --color-amber-soft: #ec9566; --color-sky-brand: #b84a12; --color-accent-deep: #8a360b; --color-accent-wash: #fcefe8; --color-on-accent: #ffffff; }
+html[data-accent="sienna"] { --color-amber-brand: #9e3d0f; --color-amber-soft: #e08458; --color-sky-brand: #9e3d0f; --color-accent-deep: #752c09; --color-accent-wash: #fbeee7; --color-on-accent: #ffffff; }
+html[data-accent="green600"] { --color-amber-brand: #16a34a; --color-amber-soft: #6fdc95; --color-sky-brand: #16a34a; --color-accent-deep: #126e34; --color-accent-wash: #edfbf2; --color-on-accent: #ffffff; }
+html[data-accent="forest"] { --color-amber-brand: #15803d; --color-amber-soft: #5fcf86; --color-sky-brand: #15803d; --color-accent-deep: #0f5c2b; --color-accent-wash: #ebf8f0; --color-on-accent: #ffffff; }
+html[data-accent="deep-emerald"] { --color-amber-brand: #047857; --color-amber-soft: #4fd1a5; --color-sky-brand: #047857; --color-accent-deep: #035c43; --color-accent-wash: #e8f7f1; --color-on-accent: #ffffff; }
+html[data-accent="pine"] { --color-amber-brand: #0b6b4f; --color-amber-soft: #4cc49c; --color-sky-brand: #0b6b4f; --color-accent-deep: #084f3a; --color-accent-wash: #e7f5ef; --color-on-accent: #ffffff; }
 
 html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 body { @apply bg-paper text-slate-900 antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }

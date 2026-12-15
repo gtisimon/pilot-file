@@ -9,7 +9,7 @@ const btnBase =
   'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold tracking-tight transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-brand/40'
 const btnVariants: Record<Variant, string> = {
   primary: 'bg-navy-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_6px_16px_-8px_rgb(12_26_56/0.6)] hover:bg-navy-800',
-  accent: 'bg-amber-brand text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_8px_24px_-10px_var(--color-amber-brand)] hover:bg-amber-soft',
+  accent: 'bg-amber-brand text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_8px_24px_-10px_var(--color-amber-brand)] hover:bg-amber-soft',
   secondary: 'bg-white text-navy-900 ring-1 ring-slate-200 shadow-sm hover:ring-navy-300 hover:bg-navy-50/40',
   ghost: 'text-navy-700 hover:bg-navy-50',
   danger: 'bg-red-600 text-white hover:bg-red-700',

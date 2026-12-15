@@ -82,7 +82,7 @@ export default function Layout() {
           <nav className="max-h-[80vh] overflow-y-auto border-t border-white/10 px-4 pb-6 pt-3 lg:hidden">
             <div className="grid grid-cols-2 gap-2">
               {visible.map(({ to, label, icon: Icon, badge }) => (
-                <NavLink key={to} to={to} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold ring-1', isActive ? 'bg-amber-brand text-ink ring-amber-brand' : 'bg-white/5 text-white ring-white/10')}>
+                <NavLink key={to} to={to} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-bold ring-1', isActive ? 'bg-amber-brand text-on-accent ring-amber-brand' : 'bg-white/5 text-white ring-white/10')}>
                   <Icon size={18} />{label}{badge && <span className="text-[9px] uppercase opacity-70">{badge}</span>}
                 </NavLink>
               ))}

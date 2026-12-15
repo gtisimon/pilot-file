@@ -69,9 +69,9 @@ export default function Logbook() {
 
       <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl bg-navy-900 text-white shadow-lift sm:grid-cols-4 lg:grid-cols-7">
         {[['Total flight', hours(t.minutes)], ['Flights', String(t.flights)], ['PIC', hours(t.pic)], ['Dual (student)', hours(t.dual)], ['BVLOS', hours(t.bvlos)], ['Night', hours(t.night)], ['Simulator', hours(t.sim)]].map(([k, v], i) => (
-          <div key={k} className={`border-white/10 px-4 py-4 ${i === 0 ? 'col-span-2 border-b bg-amber-brand text-ink sm:col-span-1 sm:border-b-0' : 'border-b border-r'}`}>
+          <div key={k} className={`border-white/10 px-4 py-4 ${i === 0 ? 'col-span-2 border-b bg-amber-brand text-on-accent sm:col-span-1 sm:border-b-0' : 'border-b border-r'}`}>
             <p className="font-display text-3xl font-bold leading-none">{v}</p>
-            <p className={`mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] ${i === 0 ? 'text-ink/70' : 'text-navy-300'}`}>{k}</p>
+            <p className={`mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] ${i === 0 ? 'text-on-accent/70' : 'text-navy-300'}`}>{k}</p>
           </div>
         ))}
       </div>

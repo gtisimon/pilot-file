@@ -141,7 +141,7 @@ export default function Home() {
           <figure className="relative overflow-hidden rounded-3xl shadow-lift">
             <img src="/img/classroom-virginia.webp" alt="The Focus Air classroom at Virginia Airport" className="aspect-[4/3] w-full object-cover" loading="lazy" />
             <figcaption className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/90 p-3 pr-4 backdrop-blur">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-brand text-ink"><MapPin size={18} /></span>
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-brand text-on-accent"><MapPin size={18} /></span>
               <span><span className="block text-sm font-extrabold text-navy-900">Focus Air classroom</span><span className="block text-xs text-slate-500">Virginia Airport (FAVG), Durban North</span></span>
             </figcaption>
           </figure>
@@ -202,7 +202,7 @@ function Feature({ to, icon: Icon, title, text, className, dark, image, children
       {dark && <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-navy-500/40 blur-3xl" />}
       <div className="relative">
         <div className="flex items-start justify-between">
-          <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${dark ? 'bg-amber-brand text-ink' : 'bg-navy-900 text-amber-brand'}`}><Icon size={22} /></span>
+          <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${dark ? 'bg-amber-brand text-on-accent' : 'bg-navy-900 text-amber-brand'}`}><Icon size={22} /></span>
           <ArrowUpRight className={`transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${dark ? 'text-white/50 group-hover:text-amber-brand' : 'text-slate-300 group-hover:text-navy-900'}`} />
         </div>
         <h3 className={`mt-6 font-extrabold ${dark ? 'text-3xl' : 'text-xl text-navy-900'}`}>{title}</h3>
@@ -216,7 +216,7 @@ function Feature({ to, icon: Icon, title, text, className, dark, image, children
 function BoardingPass({ s }: { s: Session }) {
   return (
     <Link to={`/book/${s.id}`} className="relative z-10 block animate-float rounded-2xl bg-white text-navy-900 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] transition hover:scale-[1.01] lg:-rotate-2">
-      <div className="flex items-center justify-between rounded-t-2xl bg-amber-brand px-5 py-2.5 text-ink">
+      <div className="flex items-center justify-between rounded-t-2xl bg-amber-brand px-5 py-2.5 text-on-accent">
         <span className="text-[11px] font-extrabold uppercase tracking-[0.2em]">Next course</span>
         <Plane size={16} />
       </div>
