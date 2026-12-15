@@ -83,11 +83,11 @@ async function sendEmail(to: string[], subject: string, html: string, replyTo?: 
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      from: env("EMAIL_FROM", "Pilot File <bookings@pilotfile.co.za>"),
+      from: env("EMAIL_FROM", "Pilot File <info@pilotfile.co.za>"),
       to,
       subject,
       html,
-      reply_to: replyTo ?? env("ADMIN_EMAIL", "info@focusair.co.za"),
+      reply_to: replyTo ?? env("ADMIN_EMAIL", "info@pilotfile.co.za"),
     }),
   });
   if (!res.ok) console.error("Resend error", res.status, await res.text());
@@ -97,10 +97,10 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 
 function layout(title: string, body: string) {
   return `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#0f172a">
-  <div style="background:#0b2545;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Pilot File</div>
+  <div style="background:#0C1A38;border-bottom:4px solid #B84A12;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">Pilot File</div>
   <div style="padding:24px;border:1px solid #e2e8f0;border-top:0">
   <h2 style="margin-top:0">${esc(title)}</h2>${body}
-  <p style="color:#64748b;font-size:12px;margin-top:32px">Questions? Reply to this email or call ${esc(env("CONTACT_PHONE", "031 313 9786"))}.<br/>
+  <p style="color:#64748b;font-size:12px;margin-top:32px">Questions? Reply to this email or call ${esc(env("CONTACT_PHONE", "064 016 3656"))}.<br/>
   Training delivered by Focus Air (SACAA/1174/ATO).</p></div></div>`;
 }
 
@@ -138,7 +138,7 @@ export async function sendConfirmation(db: SupabaseClient, b: BookingRow) {
       <p>Create a free Pilot File account with this email address to see your booking, download the course notes and keep your free drone logbook: <a href="${site}/signup">${site}/signup</a></p>`),
   );
   await sendEmail(
-    [env("ADMIN_EMAIL", "info@focusair.co.za")],
+    [env("ADMIN_EMAIL", "info@pilotfile.co.za")],
     `New paid booking ${b.reference}: ${courseLine(b).name}`,
     layout("New paid booking", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}${b.company ? ", " + esc(b.company) : ""}</p>${b.notes ? `<p style="color:#b91c1c">${esc(b.notes)}</p>` : ""}`),
   );
@@ -156,7 +156,7 @@ export async function sendInvoiceRequest(db: SupabaseClient, b: BookingRow) {
       <p>A tax invoice will follow${b.company ? ` in the name of ${esc(b.company)}` : ""}. If we do not receive payment within 48 hours the seat is released.</p>`),
   );
   await sendEmail(
-    [env("ADMIN_EMAIL", "info@focusair.co.za")],
+    [env("ADMIN_EMAIL", "info@pilotfile.co.za")],
     `EFT/invoice booking ${b.reference}: please send an invoice`,
     layout("Invoice requested", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}<br/>Company: ${esc(b.company ?? "-")}, VAT no: ${esc(b.vat_number ?? "-")}</p><p>Mark it paid in Admin › Bookings once the EFT arrives.</p>`),
   );
@@ -212,7 +212,7 @@ export async function notifyStaffRequest(db: SupabaseClient, id: string) {
     ["People needed", r.people_needed ? String(r.people_needed) : "-"],
   ];
   const table = `<table>${rows.map(([k, v]) => `<tr><td style="padding:4px 8px;color:#64748b">${k}</td><td style="padding:4px 8px">${esc(v)}</td></tr>`).join("")}</table>`;
-  await sendEmail([env("ADMIN_EMAIL", "info@focusair.co.za")], `New request: ${r.request_type} from ${r.company}`,
+  await sendEmail([env("ADMIN_EMAIL", "info@pilotfile.co.za")], `New request: ${r.request_type} from ${r.company}`,
     layout("New employer request", `${table}<p style="white-space:pre-line">${esc(r.details)}</p><p>Manage it in Admin › Requests.</p>`), r.email);
   await sendEmail([r.email], "We've received your request", layout("Thanks, we've got your request",
     `<p>Hi ${esc(r.contact_name)}, thanks for your ${esc(r.request_type.toLowerCase())} request. We'll be in touch within one working day.</p>${table}`));
