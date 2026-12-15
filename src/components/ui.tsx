@@ -166,14 +166,16 @@ export const statusTone = (s: string): 'green' | 'amber' | 'red' | 'slate' | 'bl
 
 export const statusLabel = (s: string) => ({ awaiting_eft: 'Awaiting EFT', pending: 'Payment pending' } as Record<string, string>)[s] ?? s.charAt(0).toUpperCase() + s.slice(1)
 
-/** The Pilot File mark, drawn inline so it follows the accent colour. */
+/** The Pilot File mark: a paper plane (the "file" and the "pilot" in one shape). */
 export function Mark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
       <rect width="64" height="64" rx="16" fill="#0c1a38" />
-      <g fill="none" stroke="var(--color-amber-brand)" strokeWidth="3.5" strokeLinecap="round"><circle cx="17" cy="17" r="8" /><circle cx="47" cy="17" r="8" /><circle cx="17" cy="47" r="8" /><circle cx="47" cy="47" r="8" /></g>
-      <path d="M22 22l20 20M42 22L22 42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      <rect x="25" y="25" width="14" height="14" rx="4" fill="#fff" /><circle cx="32" cy="32" r="2.6" fill="var(--color-amber-brand)" />
+      <g strokeWidth="1.5" strokeLinejoin="round">
+        <path d="M9 31L54 12L29 37Z" fill="#fff" stroke="#fff" />
+        <path d="M29 37L54 12L37 53Z" fill="var(--color-amber-brand)" stroke="var(--color-amber-brand)" />
+        <path d="M29 37L37 53L27 45.5Z" fill="var(--color-accent-deep)" stroke="var(--color-accent-deep)" />
+      </g>
     </svg>
   )
 }
