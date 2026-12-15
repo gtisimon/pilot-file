@@ -19,3 +19,14 @@ export const extraPosters = [
   { src: '/img/posters/course-range', title: 'The course range' },
   { src: '/img/posters/basic-or-advanced', title: 'Basic or Advanced?' },
 ]
+
+// Every poster in gallery order. Static, so the gallery shows even if the course list can't load.
+export const allPosters = [
+  extraPosters[0],
+  { src: '/img/posters/drone-intro', title: 'Drone Intro' },
+  { src: '/img/posters/film-and-media', title: 'Film and Media' },
+  { src: '/img/posters/survey-mapping-inspections', title: 'Survey, Mapping and Inspections' },
+  { src: '/img/posters/drone-dock-operations', title: 'Drone Dock Operations' },
+  { src: '/img/posters/drone-care-maintenance', title: 'Drone Care and Maintenance' },
+  extraPosters[1],
+]

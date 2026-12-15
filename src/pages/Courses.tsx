@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowUpRight, Box, Clock, Info } from 'lucide-react'
 import { supabase, type Tables } from '../lib/supabase'
 import { rand } from '../lib/format'
-import { courseImage, coursePoster, extraPosters } from '../lib/courseArt'
+import { allPosters, courseImage } from '../lib/courseArt'
 import { PosterCard } from '../components/Posters'
 import { Eyebrow, Loading, PageHero } from '../components/ui'
 
@@ -53,24 +53,18 @@ export default function Courses() {
           })}
         </div>
       )}
-      {courses && courses.length > 0 && (
-        <section className="mt-16">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <Eyebrow>Share or print</Eyebrow>
-              <h2 className="display mt-2 text-4xl text-navy-900 sm:text-5xl">Course posters</h2>
-            </div>
-            <p className="max-w-md text-sm text-slate-600">Tap a poster to see it full size and download it.</p>
+      <section className="mt-16">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <Eyebrow>Share or print</Eyebrow>
+            <h2 className="display mt-2 text-4xl text-navy-900 sm:text-5xl">Course posters</h2>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            <PosterCard poster={{ ...extraPosters[0] }} />
-            {courses.filter((c) => coursePoster[c.slug]).map((c) => (
-              <PosterCard key={c.id} poster={{ src: coursePoster[c.slug]!, title: c.title }} />
-            ))}
-            <PosterCard poster={{ ...extraPosters[1] }} />
-          </div>
-        </section>
-      )}
+          <p className="max-w-md text-sm text-slate-600">Tap a poster to see it full size and download it.</p>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {allPosters.map((p) => <PosterCard key={p.src} poster={p} />)}
+        </div>
+      </section>
       <div className="mt-8 flex gap-3 rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 ring-1 ring-slate-200/70">
         <Info size={18} className="mt-0.5 shrink-0 text-navy-500" />
         <p>Advanced courses include the Basic days, and Basic graduates can join an Advanced course from Day 3. On-site company training by arrangement.
