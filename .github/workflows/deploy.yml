@@ -1,14 +1,18 @@
-# Builds the site and uploads it to Xneelo for pilotfile.co.za and pilotfile.app.
+# Builds the site and uploads it to Xneelo over SFTP (port 2222), same pattern as the Flight File deploy.
+# pilotfile.app is a parked domain on the pilotfile.co.za package, so one upload serves both domains.
 # Runs on every push to main, and by hand from the Actions tab ("Run workflow").
-# Each site only deploys once its secrets are set (Settings > Secrets and variables > Actions):
-#   CO_ZA_FTP_HOST, CO_ZA_FTP_USER, CO_ZA_FTP_PASSWORD   (pilotfile.co.za)
-#   APP_FTP_HOST,   APP_FTP_USER,   APP_FTP_PASSWORD     (pilotfile.app)
-# SSH/SFTP must first be switched on for each hosting package by xneelo (free, on request; off by default).
-# Optional repository variables (Settings > Secrets and variables > Actions > Variables):
-#   FTP_PROTOCOL  sftp (default) or ftps (FTP over TLS, port 21)
-#   FTP_PORT  SFTP port, default 2222 (xneelo runs SSH/SFTP on 2222, as in the Flight File deploy)
-#   FTP_REMOTE_DIR  folder on the server, default public_html
-name: Deploy website
+#
+# SSH/SFTP must first be switched on for the pilotfile.co.za package by xneelo (free, on request; off by default).
+#
+# ONE-TIME SETUP: Settings > Secrets and variables > Actions > New repository secret
+#   FTP_SERVER     pilotfile.co.za (no sftp:// prefix, no port)
+#   FTP_USERNAME   the main FTP user of the pilotfile.co.za package
+#   FTP_PASSWORD   that user's password
+# Optional repository variables (same page, Variables tab):
+#   FTP_SERVER_DIR  folder the site is served from, default public_html
+#   FTP_PORT        SFTP port, default 2222
+# Until the secrets exist the upload step is skipped, so nothing breaks.
+name: Deploy pilotfile.co.za (SFTP)
 
 on:
   push:
@@ -23,7 +27,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -33,50 +37,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist
-          include-hidden-files: true
-          retention-days: 7
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        site: [co_za, app]
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist
+      - name: Check the build
+        run: |
+          test -f dist/index.html
+          test -f dist/.htaccess
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-      - name: Upload to ${{ matrix.site == 'co_za' && 'pilotfile.co.za' || 'pilotfile.app' }}
+      - name: Upload dist to Xneelo
         env:
-          HOST: ${{ matrix.site == 'co_za' && secrets.CO_ZA_FTP_HOST || secrets.APP_FTP_HOST }}
-          USER: ${{ matrix.site == 'co_za' && secrets.CO_ZA_FTP_USER || secrets.APP_FTP_USER }}
-          PASS: ${{ matrix.site == 'co_za' && secrets.CO_ZA_FTP_PASSWORD || secrets.APP_FTP_PASSWORD }}
-          PROTOCOL: ${{ vars.FTP_PROTOCOL || 'sftp' }}
+          HOST: ${{ secrets.FTP_SERVER }}
+          USER: ${{ secrets.FTP_USERNAME }}
+          PASS: ${{ secrets.FTP_PASSWORD }}
           PORT: ${{ vars.FTP_PORT || '2222' }}
-          REMOTE_DIR: ${{ vars.FTP_REMOTE_DIR || 'public_html' }}
+          REMOTE_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html' }}
         run: |
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then
-            echo "::notice::No upload secrets for ${{ matrix.site }} yet, skipping this site."
+            echo "::notice::FTP_SERVER / FTP_USERNAME / FTP_PASSWORD not set yet, skipping the upload."
             exit 0
           fi
-          test -f dist/.htaccess || { echo "::error::dist/.htaccess is missing"; exit 1; }
-          if [ "$PROTOCOL" = "ftps" ]; then
-            URL="ftp://$HOST"
-            SETTINGS="set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:passive-mode true;"
-          else
-            URL="sftp://$HOST:$PORT"
-            SETTINGS="set sftp:auto-confirm yes;"
-          fi
-          # Uploads new and changed files only. Nothing on the server is deleted.
-          lftp -c "$SETTINGS set net:max-retries 3; set net:timeout 30; \
-            open -u \"$USER\",\"$PASS\" $URL; \
+          # Uploads new and changed files, .htaccess included. Nothing on the server is deleted.
+          lftp -c "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; \
+            open -u \"$USER\",\"$PASS\" sftp://$HOST:$PORT; \
             mirror --reverse --only-newer --verbose --parallel=4 dist/ \"$REMOTE_DIR\"/"
-          echo "Uploaded to $HOST:$REMOTE_DIR over $PROTOCOL"
+          echo "Uploaded to $HOST:$REMOTE_DIR"
