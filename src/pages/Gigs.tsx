@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -208,10 +209,13 @@ function BidCard({ b, onAccept }: { b: BidWithPilot; onAccept?: () => void }) {
   return (
     <div className={cx('rounded-xl p-4 ring-1', b.status === 'accepted' ? 'bg-emerald-50 ring-emerald-300' : 'ring-slate-200')}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="flex items-start gap-3">
+          <Avatar path={b.bidder?.avatar_path} name={b.company_name || b.bidder?.full_name} size="md" className="!ring-slate-100" />
+          <div>
           <p className="font-semibold text-navy-900">{b.company_name || b.bidder?.full_name}</p>
           <p className="text-sm text-slate-600">{[b.bidder?.headline, b.bidder?.region, b.bidder?.rpc_number && `Licence ${b.bidder.rpc_number}`].filter(Boolean).join(' · ')}</p>
           <p className="text-xs text-slate-500">Flown under: {b.operator_certificate}</p>
+          </div>
         </div>
         <div className="text-right"><p className="text-xl font-extrabold">{rand(b.amount_cents)}</p><p className="text-xs text-slate-500">{b.includes_vat ? 'incl. VAT' : 'excl. VAT'}{b.timeline && ` · ${b.timeline}`}</p></div>
       </div>

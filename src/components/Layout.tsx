@@ -6,6 +6,7 @@ import { useAuth } from '../lib/auth'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
 import { ButtonLink, Mark, cx } from './ui'
 import PolicyGate from './PolicyGate'
+import { Avatar } from './Avatar'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   cx(
@@ -61,7 +62,7 @@ export default function Layout() {
           <div className="hidden items-center gap-2 lg:flex">
             {session ? (
               <>
-                <NavLink to="/account" className={navCls}>My account</NavLink>
+                <NavLink to="/account" className={(a) => cx(navCls(a), 'flex items-center gap-2')}><Avatar path={profile?.avatar_path} name={profile?.full_name} size="xs" className="!ring-white/30" />My account</NavLink>
                 <button className="rounded-lg p-2 text-navy-200 hover:bg-white/10 hover:text-white" title="Sign out" onClick={async () => { await signOut(); nav('/') }}><LogOut size={18} /></button>
               </>
             ) : (
@@ -90,7 +91,7 @@ export default function Layout() {
             <div className="mt-3 grid grid-cols-2 gap-2">
               {session ? (
                 <>
-                  <NavLink to="/account" className="flex items-center gap-3 rounded-xl bg-white/5 px-3.5 py-3 text-sm font-bold ring-1 ring-white/10"><UserRound size={18} />My account</NavLink>
+                  <NavLink to="/account" className="flex items-center gap-3 rounded-xl bg-white/5 px-3.5 py-3 text-sm font-bold ring-1 ring-white/10"><Avatar path={profile?.avatar_path} name={profile?.full_name} size="xs" className="!ring-white/30" />My account</NavLink>
                   <button className="flex items-center gap-3 rounded-xl bg-white/5 px-3.5 py-3 text-left text-sm font-bold text-navy-200 ring-1 ring-white/10" onClick={async () => { setOpen(false); await signOut(); nav('/') }}><LogOut size={18} />Sign out</button>
                 </>
               ) : (
@@ -151,7 +152,7 @@ export default function Layout() {
             <NavLink key={label} to={to} end={end} className={({ isActive }) => cx('flex flex-col items-center gap-1 pb-2 pt-2.5 text-[10.5px] font-bold', isActive ? 'text-navy-900' : 'text-slate-400')}>
               {({ isActive }) => (
                 <>
-                  <span className={cx('flex h-7 w-12 items-center justify-center rounded-full transition', isActive && 'bg-amber-brand/20 text-navy-900')}><Icon size={20} strokeWidth={isActive ? 2.4 : 2} /></span>
+                  <span className={cx('flex h-7 w-12 items-center justify-center rounded-full transition', isActive && 'bg-amber-brand/20 text-navy-900')}>{label === 'Account' && profile?.avatar_path ? <Avatar path={profile.avatar_path} name={profile.full_name} size="xs" className={cx('!h-6 !w-6', isActive ? '!ring-amber-brand' : '!ring-slate-200')} /> : <Icon size={20} strokeWidth={isActive ? 2.4 : 2} />}</span>
                   {label}
                 </>
               )}
