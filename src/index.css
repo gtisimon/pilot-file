@@ -21,6 +21,8 @@
   --color-amber-brand: #f6a823;
   --color-amber-soft: #ffd27a;
   --color-sky-brand: #f6a823;
+  --color-accent-deep: #c77a06;
+  --color-accent-wash: #fff8eb;
   --color-paper: #f4f6fa;
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: "Barlow Condensed", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
@@ -34,6 +36,12 @@
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
   @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(52 211 153 / 0); } }
 }
+
+/* Accent colour options (preview with ?accent=teal|sky|lime|coral) */
+html[data-accent="teal"] { --color-amber-brand: #2dd4bf; --color-amber-soft: #99f6e4; --color-sky-brand: #2dd4bf; --color-accent-deep: #0d9488; --color-accent-wash: #effdfa; }
+html[data-accent="sky"] { --color-amber-brand: #38bdf8; --color-amber-soft: #a5e3ff; --color-sky-brand: #38bdf8; --color-accent-deep: #0284c7; --color-accent-wash: #eef9ff; }
+html[data-accent="lime"] { --color-amber-brand: #a3e635; --color-amber-soft: #d9f99d; --color-sky-brand: #a3e635; --color-accent-deep: #4d7c0f; --color-accent-wash: #f6fde9; }
+html[data-accent="coral"] { --color-amber-brand: #ff6b4a; --color-amber-soft: #ffb29f; --color-sky-brand: #ff6b4a; --color-accent-deep: #d9381e; --color-accent-wash: #fff3f0; }
 
 html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 body { @apply bg-paper text-slate-900 antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }

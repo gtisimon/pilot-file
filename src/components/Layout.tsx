@@ -4,7 +4,7 @@ import { BookOpen, Briefcase, GraduationCap, Home, LayoutGrid, LogOut, Mail, Men
 import { useFeature } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
-import { ButtonLink, cx } from './ui'
+import { ButtonLink, Mark, cx } from './ui'
 import PolicyGate from './PolicyGate'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
@@ -16,7 +16,7 @@ const navCls = ({ isActive }: { isActive: boolean }) =>
 export function Logo({ light, small }: { light?: boolean; small?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <img src="/favicon.svg" alt="" className={small ? 'h-8 w-8' : 'h-9 w-9'} />
+      <Mark className={small ? 'h-8 w-8' : 'h-9 w-9'} />
       <span className={cx('display text-[26px] leading-none tracking-wide', light ? 'text-white' : 'text-navy-900')}>
         Pilot <span className="text-amber-brand">File</span>
       </span>
@@ -178,7 +178,7 @@ export function RequireAuth({ children, role }: { children: React.ReactNode; rol
   if (!session) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <img src="/favicon.svg" alt="" className="mx-auto h-14 w-14" />
+        <Mark className="mx-auto h-14 w-14" />
         <h1 className="display mt-5 text-4xl text-navy-900">Please sign in</h1>
         <p className="mt-2 text-slate-600">You need a free Pilot File account for this page.</p>
         <div className="mt-6 flex justify-center gap-3">

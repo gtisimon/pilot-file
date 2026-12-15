@@ -104,7 +104,7 @@ export default function Home() {
                 <div className="hidden w-40 sm:block"><Seats left={s.seats_left ?? 0} /></div>
                 <div className="text-right">
                   <p className="font-display text-2xl font-bold text-navy-900">{rand(s.price_cents)}</p>
-                  <p className="inline-flex items-center gap-1 text-xs font-bold text-navy-600 group-hover:text-amber-600">Book <ArrowUpRight size={14} /></p>
+                  <p className="inline-flex items-center gap-1 text-xs font-bold text-navy-600 group-hover:text-accent-deep">Book <ArrowUpRight size={14} /></p>
                 </div>
               </Link>
             ))}
@@ -130,7 +130,7 @@ export default function Home() {
                 <li key={t as string} className="relative flex gap-5">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-amber-brand shadow-lift"><I size={24} /></span>
                   <div>
-                    <p className="font-display text-sm font-bold tracking-[0.2em] text-amber-600">STEP 0{i + 1}</p>
+                    <p className="font-display text-sm font-bold tracking-[0.2em] text-accent-deep">STEP 0{i + 1}</p>
                     <h3 className="text-xl font-extrabold text-navy-900">{t as string}</h3>
                     <p className="mt-1.5 leading-relaxed text-slate-600">{d as string}</p>
                   </div>

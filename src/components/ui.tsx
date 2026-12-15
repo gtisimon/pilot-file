@@ -9,7 +9,7 @@ const btnBase =
   'inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold tracking-tight transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-brand/40'
 const btnVariants: Record<Variant, string> = {
   primary: 'bg-navy-900 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_6px_16px_-8px_rgb(12_26_56/0.6)] hover:bg-navy-800',
-  accent: 'bg-amber-brand text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_8px_24px_-10px_rgb(246_168_35/0.8)] hover:bg-amber-soft',
+  accent: 'bg-amber-brand text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.4),0_8px_24px_-10px_var(--color-amber-brand)] hover:bg-amber-soft',
   secondary: 'bg-white text-navy-900 ring-1 ring-slate-200 shadow-sm hover:ring-navy-300 hover:bg-navy-50/40',
   ghost: 'text-navy-700 hover:bg-navy-50',
   danger: 'bg-red-600 text-white hover:bg-red-700',
@@ -165,5 +165,17 @@ export const statusTone = (s: string): 'green' | 'amber' | 'red' | 'slate' | 'bl
   ({ paid: 'green', open: 'green', hired: 'green', approved: 'green', pending: 'amber', awaiting_eft: 'amber', submitted: 'blue', shortlisted: 'blue', scheduled: 'blue', cancelled: 'red', expired: 'slate', refunded: 'slate', declined: 'slate', closed: 'slate' } as const)[s] ?? 'slate'
 
 export const statusLabel = (s: string) => ({ awaiting_eft: 'Awaiting EFT', pending: 'Payment pending' } as Record<string, string>)[s] ?? s.charAt(0).toUpperCase() + s.slice(1)
+
+/** The Pilot File mark, drawn inline so it follows the accent colour. */
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <rect width="64" height="64" rx="16" fill="#0c1a38" />
+      <g fill="none" stroke="var(--color-amber-brand)" strokeWidth="3.5" strokeLinecap="round"><circle cx="17" cy="17" r="8" /><circle cx="47" cy="17" r="8" /><circle cx="17" cy="47" r="8" /><circle cx="47" cy="47" r="8" /></g>
+      <path d="M22 22l20 20M42 22L22 42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      <rect x="25" y="25" width="14" height="14" rx="4" fill="#fff" /><circle cx="32" cy="32" r="2.6" fill="var(--color-amber-brand)" />
+    </svg>
+  )
+}
 
 export { cx }

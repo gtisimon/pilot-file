@@ -98,7 +98,7 @@ export default function Book() {
       <fieldset disabled={!!ref} className="min-w-0 space-y-6">
         <div>
           <Link to={`/courses/${s.course_slug}`} className="text-sm font-bold text-navy-600 hover:text-navy-900">← Back to course</Link>
-          <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-amber-600">Checkout</p>
+          <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-accent-deep">Checkout</p>
           <h1 className="display mt-1 text-4xl text-navy-900 sm:text-5xl">{levelLabel(s.course_title!, s.level_name!)}</h1>
           <p className="mt-1 text-slate-600">{fmtRange(s.start_date!, s.end_date!)} · {s.venue}</p>
         </div>
@@ -137,7 +137,7 @@ export default function Book() {
             ['card', 'Pay now online', 'Card, Apple Pay, Capitec Pay or EFT through Paystack. Your seat is confirmed straight away.'],
             ['invoice', 'Company invoice / EFT', 'We hold your seat for 48 hours and email our banking details. Your seat is confirmed when the payment arrives.'],
           ] as const).map(([v, t, d]) => (
-            <label key={v} className={cx('flex cursor-pointer gap-3 rounded-xl p-4 ring-1 transition', method === v ? 'bg-amber-50 ring-2 ring-amber-brand' : 'ring-slate-200 hover:ring-slate-300')}>
+            <label key={v} className={cx('flex cursor-pointer gap-3 rounded-xl p-4 ring-1 transition', method === v ? 'bg-accent-wash ring-2 ring-amber-brand' : 'ring-slate-200 hover:ring-slate-300')}>
               <input type="radio" name="method" checked={method === v} onChange={() => setMethod(v)} className="mt-1" />
               <span><span className="block font-semibold">{t}</span><span className="text-sm text-slate-600">{d}</span></span>
             </label>
