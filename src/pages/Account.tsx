@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { fmtRange, hours, levelLabel, rand } from '../lib/format'
-import { Alert, Badge, Button, Card, Empty, Field, Input, PageTitle, Textarea, cx, statusLabel, statusTone } from '../components/ui'
+import { Alert, Badge, Button, Card, Empty, Field, Input, PageHero, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 import { ExperienceEditor, QualificationsEditor } from '../components/PilotProfile'
 
 type MyBooking = {
@@ -49,7 +49,7 @@ export default function Account() {
 
   return (
     <>
-      <PageTitle title={`Hi ${profile!.full_name || 'pilot'}`} sub="Your bookings, flying hours and pilot profile." />
+      <PageHero eyebrow="My Pilot File" title={`Hi ${profile!.full_name || 'pilot'}`} sub="Your bookings, flying hours and pilot profile." />
       {profile!.role !== 'employer' && (
         <div className="mb-6 flex flex-wrap gap-2">
           {([['overview', 'Overview and about me'], ['qualifications', 'Qualifications'], ['experience', 'Experience']] as const).map(([k, l]) => (

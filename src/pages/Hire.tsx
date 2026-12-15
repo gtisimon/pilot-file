@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { payments, supabase } from '../lib/supabase'
 import { today } from '../lib/format'
-import { Alert, Button, Card, Field, Input, PageTitle, Select, Textarea } from '../components/ui'
+import { Alert, Button, Card, Field, Input, PageHero, Select, Textarea } from '../components/ui'
 
 const TYPES = ['Pilots / staff', 'Drone job or service', 'Training for our staff'] as const
 
@@ -36,7 +36,7 @@ export default function Hire() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <PageTitle title="Request pilots or a drone job" sub="Need drone pilots on your team, a job done, or training for your staff? Tell us what you need and we'll come back to you with a proposal." />
+      <PageHero title="Request pilots or a drone job" sub="Need drone pilots on your team, a job done, or training for your staff? Tell us what you need and we'll come back to you with a proposal." />
       <Card>
         <form onSubmit={submit} className="space-y-4">
           <Field label="What do you need?"><Select value={f.request_type} onChange={(e) => setF({ ...f, request_type: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</Select></Field>

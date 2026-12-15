@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, rand, today } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusTone } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea, cx, statusTone } from '../components/ui'
 import { PilotDetails } from '../components/PilotProfile'
 
 type Gig = Tables<'gigs'>
@@ -32,8 +32,8 @@ export default function Gigs() {
 
   return (
     <>
-      <PageTitle title="Drone gigs" sub="Need aerial photos, video, mapping or an inspection? Post the job free and get quotes from drone pilots and companies."
-        action={<ButtonLink to={session ? '/gigs/new' : '/login?next=/gigs/new'}>+ Post a drone job</ButtonLink>} />
+      <PageHero eyebrow="Marketplace" title="Drone gigs" sub="Need aerial photos, video, mapping or an inspection? Post the job free and get quotes from drone pilots and companies."
+        action={<ButtonLink to={session ? '/gigs/new' : '/login?next=/gigs/new'} variant="accent">+ Post a drone job</ButtonLink>} />
       {session && (
         <div className="mb-5 flex flex-wrap gap-2">
           {([['open', 'Open jobs'], ['mine', 'Jobs I posted'], ['bids', 'My bids']] as const).map(([k, l]) => (

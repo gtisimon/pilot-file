@@ -1,12 +1,12 @@
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
-import { Card, PageTitle } from '../components/ui'
+import { Card, PageHero } from '../components/ui'
 import { OPERATOR, PRIVACY_VERSION, TERMS_VERSION } from '../lib/policies'
 
 // NOTE: placeholder policy wording. Simon to confirm the operating company, refund terms and class minimums.
 export function Terms() {
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title="Booking terms and refunds" />
+      <PageHero title="Booking terms and refunds" />
       <Card className="prose-pf text-slate-700">
         <h2>Prices and payment</h2>
         <p>Prices are per person and include VAT. Online bookings are paid in full at the time of booking through Paystack. Company bookings may pay by EFT against an invoice; the seat is held for 48 hours and confirmed when payment arrives.</p>
@@ -33,7 +33,7 @@ export function Terms() {
 
 const Doc = ({ title, version, children }: { title: string; version: string; children: React.ReactNode }) => (
   <div className="mx-auto max-w-3xl">
-    <PageTitle title={title} sub={`Version ${version}`} />
+    <PageHero title={title} sub={`Version ${version}`} />
     <Card className="prose-pf text-slate-700">{children}</Card>
   </div>
 )

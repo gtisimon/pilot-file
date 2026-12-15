@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Pilot File',
         short_name: 'Pilot File',
         description: 'Drone pilot training, a free logbook and drone jobs in South Africa.',
-        theme_color: '#0b2545',
+        theme_color: '#08122a',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

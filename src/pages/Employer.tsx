@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import { supabase, type Tables } from '../lib/supabase'
 import { fmtDate, hours } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusTone } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageHero, Select, Textarea, cx, statusTone } from '../components/ui'
 import { PilotDetails } from '../components/PilotProfile'
 
 type Employer = Tables<'employers'>
@@ -23,7 +23,7 @@ export default function EmployerPage() {
 
   return (
     <>
-      <PageTitle title={emp.company_name} sub={emp.approved ? 'Approved employer' : undefined} action={<ButtonLink to="/hire" variant="secondary">Request staff or a job done</ButtonLink>} />
+      <PageHero title={emp.company_name} sub={emp.approved ? 'Approved employer' : undefined} action={<ButtonLink to="/hire" variant="light">Request staff or a job done</ButtonLink>} />
       {!emp.approved && <div className="mb-6"><Alert kind="warn">Thanks for registering. We check every employer before they can post jobs or see pilot profiles. You'll get an email once you're approved, usually within one working day.</Alert></div>}
       <div className="mb-6 flex gap-2">
         {(['jobs', 'pilots', 'company'] as const).map((t) => (
@@ -53,7 +53,7 @@ function CompanyForm({ existing, onSaved }: { existing?: Employer; onSaved: () =
   }
   return (
     <div className="mx-auto max-w-2xl">
-      {!existing && <PageTitle title="Register your company" sub="Post drone jobs and find pilots for free. We approve each company before it goes live." />}
+      {!existing && <PageHero title="Register your company" sub="Post drone jobs and find pilots for free. We approve each company before it goes live." />}
       <Card>
         <form onSubmit={submit} className="space-y-4">
           <Field label="Company name"><Input required value={f.company_name} onChange={(e) => setF({ ...f, company_name: e.target.value })} /></Field>

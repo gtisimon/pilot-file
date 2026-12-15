@@ -5,7 +5,7 @@ import { QualRow } from '../components/PilotProfile'
 import { setFeature } from '../lib/settings'
 import { photoUrl } from './Market'
 import { Link } from 'react-router-dom'
-import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx, statusLabel, statusTone } from '../components/ui'
+import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageHero, Select, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 
 type Level = Tables<'course_levels'> & { course: { title: string; slug: string } }
 type Session = Tables<'sessions'> & { level: Level }
@@ -17,7 +17,7 @@ export default function Admin() {
   const [tab, setTab] = useState<keyof typeof TABS>('bookings')
   return (
     <>
-      <PageTitle title="Admin" />
+      <PageHero title="Admin" />
       <div className="mb-6 flex flex-wrap gap-2">
         {(Object.keys(TABS) as (keyof typeof TABS)[]).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={cx('rounded-lg px-4 py-2 text-sm font-semibold', tab === t ? 'bg-navy-900 text-white' : 'bg-white ring-1 ring-slate-300')}>{TABS[t]}</button>

@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import { cachedEntries, deleteEntry, newEntry, pendingCount, saveEntry, sync, toCsv, totalsOf, type Entry } from '../lib/offlineLogbook'
 import { fmtDate, hours } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, PageTitle, Select, Textarea } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, PageTitle, PageHero, Select, Textarea } from '../components/ui'
 
 const PRINT_EVERY_DAYS = 90
 
@@ -56,8 +56,8 @@ export default function Logbook() {
 
   return (
     <>
-      <PageTitle title="My logbook" sub="Remote pilot logbook kept to SACAA Part 101 (regulation 101.03.7). Free, private and works offline."
-        action={<div className="flex flex-wrap gap-2"><ButtonLink to="/logbook/print" variant="secondary">Print logbook</ButtonLink><Button variant="secondary" onClick={exportCsv} disabled={!entries.length}>Export CSV</Button><Button onClick={() => setEditing(newEntry(uid))}>+ Log a flight</Button></div>} />
+      <PageHero eyebrow="SACAA Part 101" title="My logbook" sub="Remote pilot logbook kept to SACAA Part 101 (regulation 101.03.7). Free, private and works offline."
+        action={<div className="flex flex-wrap gap-2"><ButtonLink to="/logbook/print" variant="light">Print logbook</ButtonLink><Button variant="light" onClick={exportCsv} disabled={!entries.length}>Export CSV</Button><Button variant="accent" onClick={() => setEditing(newEntry(uid))}>+ Log a flight</Button></div>} />
       {printDue && lastPrint !== undefined && (
         <div className="mb-4"><Alert kind="warn">
           <b>Time to print your logbook.</b> SACAA requires electronic logbooks to be printed at least every 90 days and filed in a binder.
@@ -67,9 +67,12 @@ export default function Logbook() {
       {status && <div className="mb-4"><Alert kind="warn">{status}</Alert></div>}
       {pending > 0 && <p className="mb-4 text-sm text-amber-700">{pending} change{pending > 1 ? 's' : ''} waiting to upload.</p>}
 
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-        {[['Total flight', hours(t.minutes)], ['Flights', String(t.flights)], ['PIC', hours(t.pic)], ['Dual (student)', hours(t.dual)], ['BVLOS', hours(t.bvlos)], ['Night', hours(t.night)], ['Simulator', hours(t.sim)]].map(([k, v]) => (
-          <Card key={k} className="!p-4 text-center"><p className="text-xl font-extrabold text-navy-900">{v}</p><p className="text-xs text-slate-500">{k}</p></Card>
+      <div className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl bg-navy-900 text-white shadow-lift sm:grid-cols-4 lg:grid-cols-7">
+        {[['Total flight', hours(t.minutes)], ['Flights', String(t.flights)], ['PIC', hours(t.pic)], ['Dual (student)', hours(t.dual)], ['BVLOS', hours(t.bvlos)], ['Night', hours(t.night)], ['Simulator', hours(t.sim)]].map(([k, v], i) => (
+          <div key={k} className={`border-white/10 px-4 py-4 ${i === 0 ? 'col-span-2 border-b bg-amber-brand text-ink sm:col-span-1 sm:border-b-0' : 'border-b border-r'}`}>
+            <p className="font-display text-3xl font-bold leading-none">{v}</p>
+            <p className={`mt-1.5 text-[10px] font-extrabold uppercase tracking-[0.15em] ${i === 0 ? 'text-ink/70' : 'text-navy-300'}`}>{k}</p>
+          </div>
         ))}
       </div>
 

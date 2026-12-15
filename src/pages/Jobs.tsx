@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase, type Tables } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { fmtDate } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea } from '../components/ui'
 
 type Job = Tables<'jobs'> & { employer: { company_name: string; region: string | null; website: string | null; description: string | null } }
 
@@ -24,8 +24,8 @@ export default function Jobs() {
 
   return (
     <>
-      <PageTitle title="Drone jobs" sub="Work from approved South African employers. Free for pilots."
-        action={<div className="flex flex-wrap gap-2">{profile?.role === 'employer' ? <ButtonLink to="/employer">Post a job</ButtonLink> : !profile ? <ButtonLink to="/signup" variant="secondary">Hiring? Post jobs free</ButtonLink> : null}<ButtonLink to="/hire" variant="secondary">Request pilots or a job done</ButtonLink></div>} />
+      <PageHero eyebrow="Work for pilots" title="Drone jobs" sub="Work from approved South African employers. Free for pilots."
+        action={<div className="flex flex-wrap gap-2">{profile?.role === 'employer' ? <ButtonLink to="/employer" variant="accent">Post a job</ButtonLink> : !profile ? <ButtonLink to="/signup" variant="accent">Hiring? Post jobs free</ButtonLink> : null}<ButtonLink to="/hire" variant="light">Request pilots or a job done</ButtonLink></div>} />
       <div className="mb-5 grid gap-3 sm:grid-cols-[1fr_200px]">
         <Input placeholder="Search title, place or company" value={q} onChange={(e) => setQ(e.target.value)} />
         <Select value={type} onChange={(e) => setType(e.target.value)}><option value="">All types</option>{['Full-time', 'Part-time', 'Contract', 'Once-off'].map((t) => <option key={t}>{t}</option>)}</Select>
