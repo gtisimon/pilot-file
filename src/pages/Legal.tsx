@@ -57,7 +57,7 @@ export function TermsOfUse() {
         <li>Lets you book and pay for drone short courses delivered by Focus Air (SACAA/1174/ATO) and its partners.</li>
         <li>Provides a free electronic remote pilot logbook, free resources and course notes.</li>
         <li>Provides a jobs board and profiles that connect drone pilots with employers.</li>
-        <li>Provides a gigs marketplace where anyone can post a drone job and operators can quote for it.</li>
+        <li>Provides a projects marketplace where anyone can post a drone job and operators can quote for it.</li>
         <li>Sells premium digital resources, such as guides and templates.</li>
         <li>When switched on, provides a buy and sell section where users can list drone equipment for sale.</li>
       </ul>
@@ -96,9 +96,9 @@ export function TermsOfUse() {
         <li>Requests for staff or drone services sent through the Platform are enquiries only. Any service we supply is subject to a separate written quote and agreement.</li>
       </ul>
 
-      <h2>6A. Gigs marketplace</h2>
+      <h2>6A. Projects marketplace</h2>
       <ul>
-        <li>Anyone with an account may post a drone job ("gig"). Operators may submit a quote ("bid"). Pilot File only introduces the parties. The contract for the work is between the client and the operator, who are each responsible for its terms, payment, insurance, tax and performance.</li>
+        <li>Anyone with an account may post a drone job ("project"). Operators may submit a quote ("bid"). Pilot File only introduces the parties. The contract for the work is between the client and the operator, who are each responsible for its terms, payment, insurance, tax and performance.</li>
         <li>An operator who bids confirms that the work will be flown legally: by licensed remote pilots, with registered aircraft, under the operator certificate (ROC/UASOC) stated in the bid, and with any airspace or other approvals the job needs.</li>
         <li>Clients must describe the job honestly, including site hazards, and must have the right to allow the flight and the capture of images or data at the site.</li>
         <li>Contact details are shared between a client and an operator only once a bid is accepted. Do not use them for anything other than that job.</li>

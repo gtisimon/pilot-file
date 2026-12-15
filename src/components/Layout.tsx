@@ -36,7 +36,7 @@ export default function Layout() {
     { to: '/courses', label: 'Courses', icon: GraduationCap },
     { to: '/logbook', label: 'Logbook', icon: BookOpen },
     { to: '/jobs', label: 'Jobs', icon: Briefcase },
-    { to: '/gigs', label: 'Gigs', icon: Plane },
+    { to: '/projects', label: 'Projects', icon: Plane },
     { to: '/market', label: 'Buy & sell', icon: ShoppingBag, show: market || profile?.role === 'admin', badge: market ? undefined : 'Preview' },
     { to: '/resources', label: 'Resources', icon: LayoutGrid },
     { to: '/employer', label: 'Employer', icon: Store, show: profile?.role === 'employer' },
@@ -117,7 +117,7 @@ export default function Layout() {
               <Link to="/courses">Short courses</Link>
               <Link to="/logbook">Free logbook</Link>
               <Link to="/jobs">Drone jobs</Link>
-              <Link to="/gigs">Gigs</Link>
+              <Link to="/projects">Projects</Link>
               <Link to="/resources">Resources</Link>
             </FooterCol>
             <FooterCol title="Contact">

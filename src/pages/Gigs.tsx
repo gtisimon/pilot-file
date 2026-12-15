@@ -32,8 +32,8 @@ export default function Gigs() {
 
   return (
     <>
-      <PageHero eyebrow="Marketplace" title="Drone gigs" sub="Need aerial photos, video, mapping or an inspection? Post the job free and get quotes from drone pilots and companies."
-        action={<ButtonLink to={session ? '/gigs/new' : '/login?next=/gigs/new'} variant="accent">+ Post a drone job</ButtonLink>} />
+      <PageHero eyebrow="Marketplace" title="Drone projects" sub="Need aerial photos, video, mapping or an inspection? Post the job free and get quotes from drone pilots and companies."
+        action={<ButtonLink to={session ? '/projects/new' : '/login?next=/projects/new'} variant="accent">+ Post a drone job</ButtonLink>} />
       {session && (
         <div className="mb-5 flex flex-wrap gap-2">
           {([['open', 'Open jobs'], ['mine', 'Jobs I posted'], ['bids', 'My bids']] as const).map(([k, l]) => (
@@ -44,7 +44,7 @@ export default function Gigs() {
       {view === 'bids' ? (
         myBids.length === 0 ? <Empty>You haven't bid on any jobs yet.</Empty> : (
           <div className="space-y-3">{myBids.map((b) => (
-            <Link key={b.id} to={`/gigs/${b.gig_id}`}><Card className="flex items-center justify-between gap-3 transition hover:ring-navy-600">
+            <Link key={b.id} to={`/projects/${b.gig_id}`}><Card className="flex items-center justify-between gap-3 transition hover:ring-navy-600">
               <div><p className="font-semibold text-navy-900">{b.gig.title}</p><p className="text-sm text-slate-600">{b.gig.location} · your bid {rand(b.amount_cents)}</p></div>
               <Badge tone={b.status === 'accepted' ? 'green' : statusTone(b.status)}>{b.status}</Badge>
             </Card></Link>
@@ -59,7 +59,7 @@ export default function Gigs() {
           {shown.length === 0 ? <Empty>{view === 'mine' ? "You haven't posted any jobs." : 'No open jobs right now.'}</Empty> : (
             <div className="grid gap-3 md:grid-cols-2">
               {shown.map((g) => (
-                <Link key={g.id} to={`/gigs/${g.id}`}>
+                <Link key={g.id} to={`/projects/${g.id}`}>
                   <Card className="h-full transition hover:ring-navy-600">
                     <div className="flex items-start justify-between gap-2"><p className="text-lg font-bold text-navy-900">{g.title}</p><Badge tone="blue">{g.category}</Badge></div>
                     <p className="text-sm text-slate-600">{g.location}{g.preferred_date && ` · ${g.flexible_date ? 'around' : 'on'} ${fmtDate(g.preferred_date)}`}</p>
@@ -89,7 +89,7 @@ export function GigNew() {
     }).select('id').single()
     setBusy(false)
     if (error) return setErr(error.message)
-    nav(`/gigs/${data.id}`)
+    nav(`/projects/${data.id}`)
   }
   return (
     <div className="mx-auto max-w-2xl">
@@ -136,7 +136,7 @@ export function GigDetail() {
   useEffect(() => { load() }, [id, session]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (gig === undefined) return <Loading />
-  if (!gig) return <Empty>This job is closed or no longer listed. <Link to="/gigs" className="text-navy-600 underline">See open jobs</Link></Empty>
+  if (!gig) return <Empty>This job is closed or no longer listed. <Link to="/projects" className="text-navy-600 underline">See open jobs</Link></Empty>
   const mine = session?.user.id === gig.posted_by
   const myBid = bids.find((b) => b.bidder_id === session?.user.id)
 
@@ -152,7 +152,7 @@ export function GigDetail() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
       <div className="space-y-4">
-        <Link to="/gigs" className="text-sm text-navy-600">← Drone gigs</Link>
+        <Link to="/projects" className="text-sm text-navy-600">← Drone projects</Link>
         <PageTitle title={gig.title} sub={`${gig.category} · ${gig.location}`} />
         <Card className="space-y-3 text-sm text-slate-700">
           <div className="flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ export function GigDetail() {
       {!mine && (
         <aside className="lg:pt-14">
           {!session ? (
-            <Card className="space-y-3"><h2 className="font-bold text-navy-900">Quote on this job</h2><p className="text-sm text-slate-600">Sign in or create a free account to send a quote.</p><ButtonLink to={`/login?next=/gigs/${gig.id}`}>Sign in</ButtonLink></Card>
+            <Card className="space-y-3"><h2 className="font-bold text-navy-900">Quote on this job</h2><p className="text-sm text-slate-600">Sign in or create a free account to send a quote.</p><ButtonLink to={`/login?next=/projects/${gig.id}`}>Sign in</ButtonLink></Card>
           ) : myBid ? (
             <Card className="space-y-2"><h2 className="font-bold text-navy-900">Your bid</h2><p className="text-2xl font-extrabold">{rand(myBid.amount_cents)}</p><Badge tone={myBid.status === 'accepted' ? 'green' : statusTone(myBid.status)}>{myBid.status}</Badge>
               {myBid.status === 'submitted' && <Button variant="ghost" className="text-red-600" onClick={async () => { await supabase.from('bids').update({ status: 'withdrawn' }).eq('id', myBid.id); load() }}>Withdraw bid</Button>}

@@ -228,7 +228,7 @@ export async function notifyBid(db: SupabaseClient, bidId: string, kind: "bid-pl
   if (!b || b.notified.includes(kind)) return;
   if (kind === "bid-accepted" && b.status !== "accepted") return;
   const site = env("SITE_URL", "https://pilotfile.co.za");
-  const link = `${site}/gigs/${b.gig.id}`;
+  const link = `${site}/projects/${b.gig.id}`;
   const amount = rand(b.amount_cents) + (b.includes_vat ? " incl. VAT" : " excl. VAT");
   if (kind === "bid-placed") {
     await sendEmail([b.gig.poster.email], `New bid on "${b.gig.title}": ${amount}`,

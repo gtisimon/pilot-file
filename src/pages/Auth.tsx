@@ -18,7 +18,7 @@ function Shell({ title, children }: { title: string; children: React.ReactNode }
           <div>
             <p className="display text-5xl">Your flying,<br /><span className="text-amber-brand">on file.</span></p>
             <ul className="mt-6 space-y-2.5 text-sm text-navy-100">
-              {['Free SACAA Part 101 logbook that works offline', 'Book courses and keep your certificates', 'Apply for drone jobs and quote on gigs'].map((t) => (
+              {['Free SACAA Part 101 logbook that works offline', 'Book courses and keep your certificates', 'Apply for drone jobs and quote on drone projects'].map((t) => (
                 <li key={t} className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-brand" />{t}</li>
               ))}
             </ul>

@@ -19,7 +19,7 @@ export default function Courses() {
   return (
     <>
       <PageHero eyebrow="Virginia Airport, Durban North" title={<>Drone short <span className="text-amber-brand">courses</span></>}
-        sub="Practical, instructor-led training from a working commercial operator. Small classes, real aircraft. Prices are per person and include VAT." />
+        sub="Practical, instructor-led training from a working commercial operator. Small classes, real aircraft." />
       {!courses ? <Loading /> : (
         <div className="grid gap-5 md:grid-cols-2">
           {courses.map((c, i) => {
