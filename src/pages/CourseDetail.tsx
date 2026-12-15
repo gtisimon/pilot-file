@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Backpack, Check, Clock, FileDown, MapPin, PackageCheck, Target, UserCheck, Users } from 'lucide-react'
 import { supabase, type Tables, type Views } from '../lib/supabase'
 import { fmtRange, rand } from '../lib/format'
-import { courseImage } from '../lib/courseArt'
+import { courseImage, coursePoster } from '../lib/courseArt'
+import { PosterCard } from '../components/Posters'
 import { Badge, ButtonLink, Card, DateBlock, Empty, Loading, Seats } from '../components/ui'
 
 type Course = Tables<'courses'> & { course_levels: Tables<'course_levels'>[] }
@@ -131,6 +132,12 @@ export default function CourseDetail() {
             )}
             <p className="border-t border-slate-100 bg-slate-50 px-6 py-3 text-xs text-slate-500">Pay by card on Paystack or by EFT. Prices include VAT.</p>
           </div>
+          {coursePoster[course.slug] && (
+            <div className="mt-6">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">Course poster</p>
+              <PosterCard poster={{ src: coursePoster[course.slug]!, title: course.title }} className="mx-auto max-w-sm lg:max-w-none" />
+            </div>
+          )}
         </aside>
       </div>
     </>
