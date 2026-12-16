@@ -1,8 +1,8 @@
-# Builds the site and uploads it to Xneelo over SFTP (port 2222), same pattern as the Flight File deploy.
+# Builds the site and uploads it to Xneelo over SFTP (port 22).
 # pilotfile.app is a parked domain on the pilotfile.co.za package, so one upload serves both domains.
 # Runs on every push to main, and by hand from the Actions tab ("Run workflow").
 #
-# SSH/SFTP must first be switched on for the pilotfile.co.za package by xneelo (free, on request; off by default).
+# xneelo support (ticket 4524062): SFTP on port 22 works with the package's FTP login without anything switched on.
 #
 # ONE-TIME SETUP: Settings > Secrets and variables > Actions > New repository secret
 #   FTP_SERVER     pilotfile.co.za (no sftp:// prefix, no port)
@@ -10,7 +10,7 @@
 #   FTP_PASSWORD   that user's password
 # Optional repository variables (same page, Variables tab):
 #   FTP_SERVER_DIR  folder the site is served from, default public_html
-#   FTP_PORT        SFTP port, default 2222
+#   FTP_PORT        SFTP port, default 22 (xneelo: SFTP on 22 works with the FTP login, no SSH needed; 2222 is SSH)
 # Until the secrets exist the upload step is skipped, so nothing breaks.
 name: Deploy pilotfile.co.za (SFTP)
 
@@ -48,7 +48,7 @@ jobs:
           HOST: ${{ secrets.FTP_SERVER }}
           USER: ${{ secrets.FTP_USERNAME }}
           PASS: ${{ secrets.FTP_PASSWORD }}
-          PORT: ${{ vars.FTP_PORT || '2222' }}
+          PORT: ${{ vars.FTP_PORT || '22' }}
           REMOTE_DIR: ${{ vars.FTP_SERVER_DIR || 'public_html' }}
         run: |
           if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$PASS" ]; then
