@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { CourseMock, type MockCourse } from './CoursesMock'
 import { ArrowUpRight, Box, Clock, Info } from 'lucide-react'
 import { supabase, type Tables } from '../lib/supabase'
 import { rand } from '../lib/format'
@@ -15,6 +16,9 @@ export default function Courses() {
     supabase.from('courses').select('*, course_levels(*)').eq('active', true).order('number')
       .then(({ data }) => setCourses((data ?? []) as Course[]))
   }, [])
+  const [qs] = useSearchParams()
+  const v = qs.get('v')
+  if (v && courses) return <CourseMock v={v} courses={courses as unknown as MockCourse[]} />
 
   return (
     <>
