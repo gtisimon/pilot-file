@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { CourseMock, type MockCourse } from './CoursesMock'
-import { ArrowUpRight, Box, Clock, Info } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowUpRight, Award, Box, Clock, Info, MapPin, Users } from 'lucide-react'
 import { supabase, type Tables } from '../lib/supabase'
 import { rand } from '../lib/format'
 import { allPosters, courseImage, courseImagePos } from '../lib/courseArt'
 import { PosterCard } from '../components/Posters'
-import { Eyebrow, Loading, PageHero } from '../components/ui'
+import { Eyebrow, Loading } from '../components/ui'
 
 type Course = Tables<'courses'> & { course_levels: Tables<'course_levels'>[] }
 
@@ -16,48 +15,63 @@ export default function Courses() {
     supabase.from('courses').select('*, course_levels(*)').eq('active', true).order('number')
       .then(({ data }) => setCourses((data ?? []) as Course[]))
   }, [])
-  const [qs] = useSearchParams()
-  const v = qs.get('v')
-  if (v && courses) return <CourseMock v={v} courses={courses as unknown as MockCourse[]} />
 
   return (
     <>
-      <PageHero eyebrow="Virginia Airport, Durban North" title={<>Drone short <span className="text-amber-brand">courses</span></>}
-        sub="Practical, instructor-led training from a working commercial operator. Small classes, real aircraft." />
-      {!courses ? <Loading /> : (
-        <div className="grid gap-5 md:grid-cols-2">
+      <section className="bleed -mt-8 h-[560px] overflow-hidden bg-navy-950 text-white sm:h-[500px]">
+        <img src="/img/durban-harbour-aerial.webp" alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_40%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-950/90 via-navy-950/55 to-navy-950/10" />
+        <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-navy-950/85 to-transparent" />
+        <div className="relative mx-auto flex h-full max-w-[1520px] flex-col justify-end px-4 pb-12 lg:px-10 lg:pb-14">
+          <Eyebrow light>Virginia Airport, Durban North</Eyebrow>
+          <h1 className="display mt-4 max-w-4xl text-6xl sm:text-8xl">Drone short <span className="text-amber-brand">courses</span></h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">Practical, instructor-led training from a working commercial operator. Small classes, real aircraft.</p>
+          <div className="mt-7 flex flex-wrap gap-x-8 gap-y-2.5 text-sm font-semibold text-white/85">
+            <span className="inline-flex items-center gap-2"><Award size={17} className="text-[#EC9566]" />5 courses, Basic and Advanced</span>
+            <span className="inline-flex items-center gap-2"><Users size={17} className="text-[#EC9566]" />Small classes</span>
+            <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-[#EC9566]" />Classroom and airfield in Durban</span>
+          </div>
+        </div>
+      </section>
+      <div className="bleed"><div className="mx-auto max-w-[1520px] px-4 lg:px-10">
+      {!courses ? <div className="pt-10"><Loading /></div> : (
+        <div className="mt-6 grid gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {courses.map((c, i) => {
             const levels = c.course_levels.filter((l) => l.active).sort((a, b) => a.sort - b.sort)
             const from = Math.min(...levels.map((l) => l.price_cents))
             const img = courseImage[c.slug]
+            const big = i < 2
             return (
-              <Link key={c.id} to={`/courses/${c.slug}`} className={`group flex flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift ${i === 0 ? 'md:col-span-2 md:flex-row' : ''}`}>
-                <div className={`relative overflow-hidden bg-navy-900 ${i === 0 ? 'h-56 md:h-auto md:w-1/2' : 'h-48'}`}>
-                  {img ? <img src={img} alt="" loading="lazy" style={{ objectPosition: courseImagePos[c.slug] }} className="absolute inset-0 h-full w-full object-cover object-[50%_25%] transition duration-700 group-hover:scale-105" /> : <><div className="absolute inset-0 bg-contours" /><div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-amber-brand/25 blur-3xl" /><Box className="absolute right-8 top-1/2 h-28 w-28 -translate-y-1/2 text-amber-brand/80" strokeWidth={1.2} /></>}
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />
-                  <span className="display absolute bottom-3 left-5 text-7xl text-white/90">0{c.number}</span>
-                  <span className="absolute right-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-navy-900 backdrop-blur">From {rand(from)}</span>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h2 className="text-2xl font-extrabold tracking-tight text-navy-900">{c.title}</h2>
-                  <p className="mt-1.5 text-slate-600">{c.tagline}</p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {levels.map((l) => (
-                      <span key={l.id} className="inline-flex items-center gap-2 rounded-xl bg-navy-50 px-3 py-2 text-sm text-navy-800">
-                        {l.name !== 'Course' && <b>{l.name}</b>}
-                        <span className="inline-flex items-center gap-1 text-navy-600"><Clock size={13} />{l.days} day{l.days > 1 ? 's' : ''}</span>
-                        <span className="font-bold">{rand(l.price_cents)}</span>
-                      </span>
-                    ))}
+              <Link key={c.id} to={`/courses/${c.slug}`} className={`group relative block h-[460px] overflow-hidden rounded-[1.75rem] bg-navy-900 shadow-card transition duration-300 hover:shadow-lift sm:h-[480px] ${big ? 'lg:h-[600px]' : ''} ${i === 0 ? 'sm:col-span-2' : ''}`}>
+                {img
+                  ? <img src={img} alt="" loading={i < 2 ? 'eager' : 'lazy'} style={{ objectPosition: courseImagePos[c.slug] ?? '50% 30%' }} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
+                  : <><div className="absolute inset-0 bg-contours" /><Box className="absolute right-10 top-1/3 h-32 w-32 text-amber-brand/80" strokeWidth={1.2} /></>}
+                <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/0" />
+                <span className="absolute right-5 top-5 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-navy-900">From {rand(from)}</span>
+                <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
+                  <span className="display text-5xl text-[#EC9566] sm:text-6xl">0{c.number}</span>
+                  <h2 className={`display mt-2 text-4xl ${i === 0 ? 'lg:text-6xl' : big ? 'lg:text-5xl' : ''}`}>{c.title.replace(/ Course$/, '')}</h2>
+                  <p className="mt-2 max-w-lg text-white/80">{c.tagline}</p>
+                  <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+                    <div className="flex flex-wrap gap-2">
+                      {levels.map((l) => (
+                        <span key={l.id} className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm ring-1 ring-white/15 backdrop-blur-md">
+                          {l.name !== 'Course' && <b>{l.name}</b>}
+                          <span className="inline-flex items-center gap-1 text-white/75"><Clock size={13} />{l.days} day{l.days > 1 ? 's' : ''}</span>
+                          <span className="font-bold">{rand(l.price_cents)}</span>
+                        </span>
+                      ))}
+                    </div>
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-brand text-white transition group-hover:scale-110" aria-hidden><ArrowUpRight size={20} /></span>
                   </div>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-bold text-navy-900">See dates and details <ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+                  <span className="sr-only">See dates and details</span>
                 </div>
               </Link>
             )
           })}
         </div>
       )}
-      <section className="mt-16">
+      <section className="mt-20">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Eyebrow>Share or print</Eyebrow>
@@ -65,7 +79,7 @@ export default function Courses() {
           </div>
           <p className="max-w-md text-sm text-slate-600">Tap a poster to see it full size and download it.</p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
           {allPosters.map((p) => <PosterCard key={p.src} poster={p} />)}
         </div>
       </section>
@@ -74,6 +88,7 @@ export default function Courses() {
         <p>Advanced courses include the Basic days, and Basic graduates can join an Advanced course from Day 3. On-site company training by arrangement.
           Short courses are skills courses. They do not replace the SACAA Remote Pilot Certificate (RPC) and do not on their own authorise commercial drone operations.</p>
       </div>
+      </div></div>
     </>
   )
 }
