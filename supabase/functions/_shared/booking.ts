@@ -1,5 +1,6 @@
 // Shared booking helpers for the payments and paystack-webhook functions.
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { BANK, buildInvoicePdf, bytesToBase64 } from "./invoice.ts";
 
 export const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -73,7 +74,8 @@ export function courseLine(b: BookingRow) {
 }
 
 // ---------------------------------------------------------------- email
-async function sendEmail(to: string[], subject: string, html: string, replyTo?: string) {
+type Attachment = { filename: string; content: string };
+async function sendEmail(to: string[], subject: string, html: string, replyTo?: string, attachments?: Attachment[]) {
   const key = env("RESEND_API_KEY");
   if (!key) {
     console.log(`[email skipped: no RESEND_API_KEY] to=${to.join(",")} subject=${subject}`);
@@ -88,6 +90,7 @@ async function sendEmail(to: string[], subject: string, html: string, replyTo?: 
       subject,
       html,
       reply_to: replyTo ?? env("ADMIN_EMAIL", "info@pilotfile.co.za"),
+      ...(attachments?.length ? { attachments } : {}),
     }),
   });
   if (!res.ok) console.error("Resend error", res.status, await res.text());
@@ -121,6 +124,38 @@ function summaryTable(b: BookingRow) {
   }</table>`;
 }
 
+// Invoice number: the booking reference until the Account File bridge issues PF-#### numbers.
+export function invoiceNumber(b: BookingRow) {
+  return (b as BookingRow & { invoice_number?: string | null }).invoice_number || b.reference;
+}
+
+async function invoiceAttachment(b: BookingRow, paid: boolean): Promise<Attachment[]> {
+  try {
+    const { name, dates } = courseLine(b);
+    const pdf = await buildInvoicePdf({
+      number: invoiceNumber(b),
+      date: new Date(),
+      dueText: paid ? "Paid" : "Within 48 hours",
+      paymentReference: b.reference,
+      paid,
+      customer: { name: b.contact_name, company: b.company, vat: b.vat_number, email: b.email, phone: b.phone },
+      lines: [{
+        description: name,
+        detail: `${dates} · ${b.session.venue} · Attendee${b.attendees.length > 1 ? "s" : ""}: ${b.attendees.map((a) => a.full_name).join(", ")}`,
+        qty: b.seats,
+        unitInclCents: Math.round(b.amount_cents / Math.max(1, b.seats)),
+      }],
+    });
+    return [{ filename: `Pilot File invoice ${invoiceNumber(b)}.pdf`, content: bytesToBase64(pdf) }];
+  } catch (e) {
+    console.error("invoice pdf failed", e);
+    return [];
+  }
+}
+
+const bankHtml = () =>
+  `<table style="border-collapse:collapse">${BANK.map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#64748b">${k}</td><td style="padding:3px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
+
 async function markEmail(db: SupabaseClient, b: BookingRow, key: string) {
   b.emails_sent = [...b.emails_sent, key];
   await db.from("bookings").update({ emails_sent: b.emails_sent }).eq("id", b.id);
@@ -135,7 +170,10 @@ export async function sendConfirmation(db: SupabaseClient, b: BookingRow) {
     layout("You're booked", `<p>Hi ${esc(b.contact_name)}, thanks for booking. Your payment is received and your seat${b.seats > 1 ? "s are" : " is"} confirmed.</p>
       ${summaryTable(b)}
       <p><b>Start time:</b> 08:30 on day one. Bring your ID, closed shoes, a hat, sunscreen and water.</p>
+      <p>Your tax invoice is attached.</p>
       <p>Create a free Pilot File account with this email address to see your booking, download the course notes and keep your free drone logbook: <a href="${site}/signup">${site}/signup</a></p>`),
+    undefined,
+    await invoiceAttachment(b, true),
   );
   await sendEmail(
     [env("ADMIN_EMAIL", "info@pilotfile.co.za")],
@@ -147,18 +185,22 @@ export async function sendConfirmation(db: SupabaseClient, b: BookingRow) {
 
 export async function sendInvoiceRequest(db: SupabaseClient, b: BookingRow) {
   if (b.emails_sent.includes("invoice")) return;
-  const bank = env("BANK_DETAILS", "Banking details will be sent to you by our office.").split("|").map(esc).join("<br/>");
+  const invoice = await invoiceAttachment(b, false);
   await sendEmail(
     [b.email],
     `Your seat is held: ${courseLine(b).name} (${b.reference})`,
-    layout("Your seat is held for 48 hours", `<p>Hi ${esc(b.contact_name)}, we have held your seat${b.seats > 1 ? "s" : ""} for 48 hours. Please pay by EFT using <b>${b.reference}</b> as the payment reference, and send the proof of payment to this email address.</p>
-      ${summaryTable(b)}<p><b>Banking details</b><br/>${bank}</p>
-      <p>A tax invoice will follow${b.company ? ` in the name of ${esc(b.company)}` : ""}. If we do not receive payment within 48 hours the seat is released.</p>`),
+    layout("Your seat is held for 48 hours", `<p>Hi ${esc(b.contact_name)}, we have held your seat${b.seats > 1 ? "s" : ""} for 48 hours. Please pay by EFT using <b>${b.reference}</b> as the payment reference, and email the proof of payment to info@pilotfile.co.za.</p>
+      ${summaryTable(b)}<p><b>Banking details</b></p>${bankHtml()}<p>Reference: <b>${b.reference}</b></p>
+      <p>Your tax invoice from Drone Air is attached. If we do not receive payment within 48 hours the seat is released.</p>`),
+    undefined,
+    invoice,
   );
   await sendEmail(
     [env("ADMIN_EMAIL", "info@pilotfile.co.za")],
-    `EFT/invoice booking ${b.reference}: please send an invoice`,
-    layout("Invoice requested", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}<br/>Company: ${esc(b.company ?? "-")}, VAT no: ${esc(b.vat_number ?? "-")}</p><p>Mark it paid in Admin › Bookings once the EFT arrives.</p>`),
+    `New EFT booking ${b.reference}: awaiting payment`,
+    layout("New EFT booking", `${summaryTable(b)}<p>Contact: ${esc(b.contact_name)}, ${esc(b.email)}, ${esc(b.phone)}<br/>Company: ${esc(b.company ?? "-")}, VAT no: ${esc(b.vat_number ?? "-")}</p><p>Mark it paid in Admin › Bookings once the EFT arrives. The invoice sent to the client is attached.</p>`),
+    b.email,
+    invoice,
   );
   await markEmail(db, b, "invoice");
 }
