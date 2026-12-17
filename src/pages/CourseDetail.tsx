@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Backpack, Check, Clock, FileDown, MapPin, PackageCheck, Target, UserCheck, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Backpack, Check, Clock, MapPin, PackageCheck, Target, UserCheck, Users } from 'lucide-react'
 import { supabase, type Tables, type Views } from '../lib/supabase'
 import { fmtRange, rand } from '../lib/format'
 import { courseImage, courseImagePos, coursePoster } from '../lib/courseArt'
@@ -41,9 +41,6 @@ export default function CourseDetail() {
   if (!course) return <Empty>That course was not found. <Link className="text-navy-600 underline" to="/courses">See all courses</Link></Empty>
 
   const levels = course.course_levels.filter((l) => l.active).sort((a, b) => a.sort - b.sort)
-  const syllabusUrl = course.syllabus_path
-    ? supabase.storage.from('syllabi').getPublicUrl(course.syllabus_path).data.publicUrl
-    : null
   const img = courseImage[course.slug]
   const nextOpen = sessions.find((s) => (s.seats_left ?? 0) > 0 && s.status === 'scheduled')
 
@@ -96,12 +93,6 @@ export default function CourseDetail() {
             <Section icon={PackageCheck} title="What is included" items={course.included} />
             <Section icon={Backpack} title="What to bring" items={course.bring} />
           </div>
-          {syllabusUrl && (
-            <a href={syllabusUrl} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-navy-50 p-4 transition hover:bg-navy-100">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-900 text-amber-brand"><FileDown size={20} /></span>
-              <span><span className="block font-extrabold text-navy-900">Download the full syllabus</span><span className="text-sm text-slate-600">PDF, day-by-day programme</span></span>
-            </a>
-          )}
         </Card>
 
         <aside id="dates" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start">

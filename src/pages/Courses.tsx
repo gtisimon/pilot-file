@@ -46,7 +46,7 @@ export default function Courses() {
                       </span>
                     ))}
                   </div>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-bold text-navy-900">See dates and syllabus <ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-bold text-navy-900">See dates and details <ArrowUpRight size={16} className="transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" /></span>
                 </div>
               </Link>
             )
