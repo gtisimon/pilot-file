@@ -64,12 +64,12 @@ export default function Home() {
           <p className="mt-4 text-lg text-slate-600">From your first hover to your first paid job. Free to join, and it works on your phone even with no signal.</p>
         </div>
         <div className="mt-10 grid gap-4 md:grid-cols-6">
-          <Feature to="/courses" className="md:col-span-4 md:row-span-2 bg-navy-900 text-white" dark image="/img/pilot-flying.webp" icon={GraduationCap} title="Short courses" text="Drone Intro, Film & Media, Survey & Mapping, Dock Operations and Drone Care. Small classes, real aircraft and instructors who fly for a living.">
+          <Feature to="/courses" className="md:col-span-4 md:row-span-2 bg-navy-900 text-white" dark image="/img/pilot-flying.webp" icon={GraduationCap} title="Short courses" text="Drone Intro, Film & Media, Survey & Mapping, Dock Operations, Drone Care, and two courses where you build your own drone and keep it. Small classes, real aircraft and instructors who fly for a living.">
             <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {['Drone Intro', 'Film & Media', 'Survey & Mapping', 'Dock Operations', 'Drone Care'].map((c, i) => (
+              {['Drone Intro', 'Film & Media', 'Survey & Mapping', 'Dock Operations', 'Drone Care', 'FPV Build', 'Pixhawk Build'].map((c, i) => (
                 <span key={c} className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2.5 text-sm font-semibold ring-1 ring-white/10"><span className="font-display text-amber-brand">0{i + 1}</span>{c}</span>
               ))}
-              <span className="flex items-center justify-between gap-2 rounded-lg bg-amber-brand px-3 py-2.5 text-sm font-bold text-on-accent">Book now<ArrowRight size={15} /></span>
+              <span className="flex items-center justify-between gap-2 rounded-lg bg-amber-brand px-3 py-2.5 text-sm font-bold text-on-accent sm:col-span-2">Book now<ArrowRight size={15} /></span>
             </div>
             <div className="mt-6 flex items-center justify-center">
               <span className="flex items-center gap-4 rounded-2xl bg-white px-5 py-3 shadow-card">
