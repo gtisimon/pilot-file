@@ -1,0 +1,227 @@
+# ============================================================================
+# Nightly OFF-SITE backup of Pilot File to its OWN Cloudflare R2 bucket.
+# Same pattern as Flight File, the CRM and Early Insight.
+#
+# Layer 1 (on-site): Supabase Pro takes its own daily backup of the database
+#   (7 days kept, restore from Dashboard -> Database -> Backups). Nothing to do here.
+# Layer 2 (this workflow, off-site replica): every night at 02:30 SAST
+#   (00:30 UTC, staggered after Flight File 01:00 and CRM 01:30):
+#   1. pg_dump the database (public + auth (logins) + storage + integration
+#      schemas), gzip, then GPG-encrypt (AES-256).
+#   2. Verify the dump decrypts and is a valid archive.
+#   3. Upload it to               r2://<bucket>/pilot-file/db/
+#   4. Save the pg_cron schedules (pg_dump skips cron.job).
+#   5. Mirror ALL Supabase Storage buckets (avatars, ...) to
+#                                 r2://<bucket>/pilot-file/storage/  (copy-only)
+#   6. Bundle the git repo (all branches, full history) to r2://<bucket>/pilot-file/code/
+#   7. Prune db dumps and code bundles older than 30 days.
+#   8. Record the outcome in public.backup_runs.
+#
+# Off-site & independent: if the Supabase project, GitHub OR xneelo is lost, R2 survives.
+#
+# ---------------------------------------------------------------------------
+# SECRETS (GitHub -> gtisimon/pilot-file -> Settings -> Secrets and variables -> Actions)
+#
+#   # R2 destination + encryption
+#   BACKUP_S3_ENDPOINT     https://<accountid>.r2.cloudflarestorage.com
+#   BACKUP_S3_REGION       auto
+#   BACKUP_S3_BUCKET       pilotfile-backups
+#   BACKUP_S3_ACCESS_KEY   R2 API token access key id (Object Read & Write, this bucket only)
+#   BACKUP_S3_SECRET_KEY   R2 API token secret
+#   BACKUP_GPG_PASSPHRASE  long random passphrase -- STORE OFFLINE (no passphrase = no restore)
+#
+#   # Pilot File Supabase (project lnyaykzanmlkntlmtdbc, eu-west-1)
+#   SUPABASE_DB_URL        Dashboard -> Connect -> Session pooler string (with password)
+#   SUPA_S3_ENDPOINT       https://lnyaykzanmlkntlmtdbc.storage.supabase.co/storage/v1/s3
+#   SUPA_S3_REGION         eu-west-1
+#   SUPA_S3_ACCESS_KEY / SUPA_S3_SECRET_KEY   Dashboard -> Storage -> Settings -> S3 access keys
+#
+# Until BACKUP_S3_BUCKET and SUPABASE_DB_URL are set the run is skipped with a warning.
+#
+# RESTORE:
+#   rclone copy r2:BUCKET/pilot-file/db/FILE .
+#   gpg --batch --passphrase "$PASS" -d FILE | gunzip | psql "$TARGET_DB_URL"
+#   rclone copy r2:BUCKET/pilot-file/storage supa:      (storage, if needed)
+#   gpg -d pilot-file-code-*.bundle.gpg > repo.bundle && git clone repo.bundle
+# ============================================================================
+
+name: Nightly off-site backup (R2)
+
+on:
+  schedule:
+    - cron: '30 0 * * *'      # 00:30 UTC = 02:30 SAST
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  # R2 destination as rclone remote "r2". Provider Cloudflare so rclone applies
+  # its R2 quirks (Flight File runs #73-#77 failed with provider Other + old rclone).
+  RCLONE_CONFIG_R2_TYPE: s3
+  RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
+  RCLONE_CONFIG_R2_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+  RCLONE_CONFIG_R2_REGION: ${{ secrets.BACKUP_S3_REGION }}
+  # Supabase Storage as rclone remote "supa"
+  RCLONE_CONFIG_SUPA_TYPE: s3
+  RCLONE_CONFIG_SUPA_PROVIDER: Other
+  RCLONE_CONFIG_SUPA_ACCESS_KEY_ID: ${{ secrets.SUPA_S3_ACCESS_KEY }}
+  RCLONE_CONFIG_SUPA_SECRET_ACCESS_KEY: ${{ secrets.SUPA_S3_SECRET_KEY }}
+  RCLONE_CONFIG_SUPA_ENDPOINT: ${{ secrets.SUPA_S3_ENDPOINT }}
+  RCLONE_CONFIG_SUPA_REGION: ${{ secrets.SUPA_S3_REGION }}
+  BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+  DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+  GPG_PASSPHRASE: ${{ secrets.BACKUP_GPG_PASSPHRASE }}
+  PROJECT: pilot-file
+
+# Least privilege for GITHUB_TOKEN: nothing here writes to the repo.
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secrets
+        id: cfg
+        run: |
+          set -euo pipefail
+          if [ -z "${BUCKET:-}" ] || [ -z "${DB_URL:-}" ]; then
+            echo "::warning::Backup secrets not set yet (BACKUP_S3_BUCKET / SUPABASE_DB_URL) -- nothing backed up."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          for v in GPG_PASSPHRASE RCLONE_CONFIG_R2_ACCESS_KEY_ID RCLONE_CONFIG_R2_SECRET_ACCESS_KEY RCLONE_CONFIG_R2_ENDPOINT; do
+            [ -n "${!v:-}" ] || { echo "::error::secret for $v is not set -- nothing backed up"; exit 1; }
+          done
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+
+      # fetch-depth 0 so `git bundle --all` captures the whole history.
+      - name: Check out the repository (for the code bundle)
+        if: steps.cfg.outputs.ready == 'yes'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install PostgreSQL 17 client + rclone
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          set -euo pipefail
+          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            > /etc/apt/sources.list.d/pgdg.list'
+          curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+            | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17 gnupg
+          # ubuntu-latest ships pg_dump 16 on PATH; force v17 to match the server.
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+          # rclone: pinned release .deb with a checksum (same as Flight File). Not
+          # `curl | sudo bash` (this env holds every credential) and not Ubuntu's apt
+          # rclone 1.60, which cannot upload to R2 ("NotImplemented: 501").
+          RCLONE_VERSION=v1.75.1
+          RCLONE_SHA256=09c9f7606ed9e31eecc1eec26a89992cf2931a8d2d1a5f0ae2bb1c11630ffb15
+          curl -fsSLo "$RUNNER_TEMP/rclone.deb" \
+            "https://github.com/rclone/rclone/releases/download/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-amd64.deb"
+          echo "${RCLONE_SHA256}  $RUNNER_TEMP/rclone.deb" | sha256sum -c -
+          sudo dpkg -i "$RUNNER_TEMP/rclone.deb"
+          rm -f "$RUNNER_TEMP/rclone.deb"
+          /usr/lib/postgresql/17/bin/pg_dump --version
+          rclone --version
+
+      - name: Dump + encrypt + verify + upload database
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          set -euo pipefail
+          START=$(date +%s); echo "START=$START" >> "$GITHUB_ENV"
+          STAMP=$(date -u +%Y%m%d-%H%M)
+          FILE="${PROJECT}-db-${STAMP}.sql.gz.gpg"
+          echo ">> dump + encrypt"
+          pg_dump "$DB_URL" --no-owner --no-acl -n public -n auth -n storage -n integration \
+            | gzip -9 \
+            | gpg --batch --yes --symmetric --cipher-algo AES256 \
+                  --passphrase "$GPG_PASSPHRASE" -o "$FILE"
+          echo ">> verify dump decrypts + valid gzip"
+          gpg --batch --yes --quiet --passphrase "$GPG_PASSPHRASE" -d "$FILE" | gunzip -t
+          BYTES=$(stat -c %s "$FILE")
+          echo "DB_BYTES=$BYTES" >> "$GITHUB_ENV"
+          echo ">> upload $FILE ($BYTES bytes) to R2"
+          rclone copyto "$FILE" "r2:${BUCKET}/${PROJECT}/db/${FILE}" --s3-no-check-bucket
+          rm -f "$FILE"
+
+          # pg_cron schedules live in cron.job, which pg_dump skips. Save them as
+          # re-runnable cron.schedule() statements, or a restore has no jobs.
+          echo ">> capture pg_cron schedules"
+          CRON="${PROJECT}-cron-${STAMP}.sql.gpg"
+          if psql "$DB_URL" -At -v ON_ERROR_STOP=1 \
+               -c "select format('select cron.schedule(%L,%L,%L);', jobname, schedule, command) from cron.job order by jobname" \
+               > cron-jobs.sql 2>/dev/null && [ -s cron-jobs.sql ]; then
+            gpg --batch --yes --symmetric --cipher-algo AES256 \
+                --passphrase "$GPG_PASSPHRASE" -o "$CRON" cron-jobs.sql
+            rclone copyto "$CRON" "r2:${BUCKET}/${PROJECT}/db/${CRON}" --s3-no-check-bucket
+            echo ">> $(grep -c "^select cron.schedule(" cron-jobs.sql) cron job(s) captured"
+          else
+            echo ">> no pg_cron jobs, or cron.job not readable"
+          fi
+          rm -f cron-jobs.sql "$CRON"
+
+      - name: Mirror Supabase Storage buckets to R2
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          set -euo pipefail
+          if [ -z "${RCLONE_CONFIG_SUPA_ACCESS_KEY_ID:-}" ]; then
+            echo "::warning::SUPA_S3_* secrets not set -- storage mirror skipped"
+            exit 0
+          fi
+          rclone copy "supa:" "r2:${BUCKET}/${PROJECT}/storage" \
+            --s3-no-check-bucket --transfers 8 --checkers 8 --fast-list
+          N=$(rclone size "r2:${BUCKET}/${PROJECT}/storage" --json --s3-no-check-bucket | sed -E 's/.*"count":([0-9]+).*/\1/')
+          echo "STORAGE_FILES=$N" >> "$GITHUB_ENV"
+          echo ">> storage mirrored: $N files now in R2"
+
+      - name: Prune db dumps older than 30 days
+        if: steps.cfg.outputs.ready == 'yes'
+        run: rclone delete "r2:${BUCKET}/${PROJECT}/db" --min-age 30d --s3-no-check-bucket || true
+
+      # Non-fatal on purpose: a code-bundle problem must never make a good data
+      # backup report as failed; the outcome goes into the note.
+      - name: Archive the repository to R2
+        if: steps.cfg.outputs.ready == 'yes'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          STAMP=$(date -u +%Y%m%d-%H%M)
+          FILE="${PROJECT}-code-${STAMP}.bundle.gpg"
+          if git bundle create repo.bundle --all \
+             && git bundle verify repo.bundle \
+             && gpg --batch --yes --symmetric --cipher-algo AES256 \
+                    --passphrase "$GPG_PASSPHRASE" -o "$FILE" repo.bundle \
+             && rclone copyto "$FILE" "r2:${BUCKET}/${PROJECT}/code/${FILE}" --s3-no-check-bucket; then
+            echo "CODE_OK=yes" >> "$GITHUB_ENV"
+            echo ">> code bundle uploaded: $FILE ($(stat -c %s "$FILE") bytes)"
+          else
+            echo "CODE_OK=no" >> "$GITHUB_ENV"
+            echo "::warning::repository bundle failed -- the data backup is unaffected"
+          fi
+          rm -f repo.bundle "$FILE"
+          rclone delete "r2:${BUCKET}/${PROJECT}/code" --min-age 30d --s3-no-check-bucket || true
+
+      - name: Record success
+        if: steps.cfg.outputs.ready == 'yes'
+        run: |
+          set -euo pipefail
+          DUR=$(( $(date +%s) - ${START:-$(date +%s)} ))
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c \
+            "insert into public.backup_runs(status, verified, scope, db_bytes, storage_files, duration_s, note) \
+             values ('success', true, 'r2', ${DB_BYTES:-null}, ${STORAGE_FILES:-null}, ${DUR}, 'R2 backup OK -> ${BUCKET} (code: ${CODE_OK:-unknown})');"
+
+      - name: Record failure
+        if: failure()
+        run: |
+          command -v psql >/dev/null 2>&1 || exit 0
+          [ -n "${DB_URL:-}" ] || exit 0
+          psql "$DB_URL" -c \
+            "insert into public.backup_runs(status, verified, scope, note) \
+             values ('failed', false, 'r2', 'Backup workflow failed -- see GitHub Actions log');" || true
