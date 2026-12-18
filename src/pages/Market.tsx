@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth'
 import { useFeature } from '../lib/settings'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, rand } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, Select, Textarea, cx } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea, cx } from '../components/ui'
 
 type Listing = Tables<'listings'>
 type Enquiry = Tables<'listing_enquiries'> & { buyer: { full_name: string } | null }
@@ -62,8 +62,8 @@ function MarketList() {
 
   return (
     <>
-      <PageTitle title="Buy and sell" sub="Drones, cameras, batteries, spares and docks from pilots around South Africa."
-        action={<ButtonLink to={session ? '/market/new' : '/login?next=/market/new'}>+ Sell an item</ButtonLink>} />
+      <PageHero eyebrow="Pre-owned gear" title="Buy and sell" sub="Drones, cameras, batteries, spares and docks from pilots around South Africa."
+        action={<ButtonLink to={session ? '/market/new' : '/login?next=/market/new'} variant="accent">+ Sell an item</ButtonLink>} />
       {session && (
         <div className="mb-5 flex flex-wrap gap-2">
           {([['all', 'For sale'], ['mine', 'My listings']] as const).map(([k, l]) => (

@@ -12,8 +12,8 @@ export type Tables<T extends keyof Database['public']['Tables']> = Database['pub
 export type Views<T extends keyof Database['public']['Views']> = Database['public']['Views'][T]['Row']
 
 export const SITE_URL = (import.meta.env.VITE_SITE_URL as string) || window.location.origin
-export const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string) || 'info@focusair.co.za'
-export const CONTACT_PHONE = (import.meta.env.VITE_CONTACT_PHONE as string) || '031 313 9786'
+export const CONTACT_EMAIL = (import.meta.env.VITE_CONTACT_EMAIL as string) || 'info@pilotfile.co.za'
+export const CONTACT_PHONE = (import.meta.env.VITE_CONTACT_PHONE as string) || '064 016 3656'
 
 /** Calls the payments edge function. */
 export async function payments<T = Record<string, unknown>>(body: Record<string, unknown>): Promise<T> {

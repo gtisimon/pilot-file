@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { goToPaystack } from '../lib/checkout'
 import { rand } from '../lib/format'
 import { Markdown } from '../components/Markdown'
-import { Alert, Badge, Button, Card, Empty, Input, Loading, PageTitle, Spinner, cx } from '../components/ui'
+import { Alert, Badge, Button, Card, Empty, Input, Loading, PageTitle, PageHero, Spinner, cx } from '../components/ui'
 
 type R = Tables<'resources'> & { course: { title: string } | null }
 
@@ -75,7 +75,7 @@ export default function Resources() {
 
   return (
     <>
-      <PageTitle title="Training and resources" sub="Free lessons, tips, templates and useful links for drone pilots. Premium guides go deeper." />
+      <PageHero eyebrow="Learn" title="Training and resources" sub="Free lessons, tips, templates and useful links for drone pilots. Premium guides go deeper." />
       {!session && <p className="mb-4 text-sm text-slate-600">Booked a course? <Link to="/login?next=/resources" className="font-semibold text-navy-600">Sign in</Link> with your booking email to see your course notes.</p>}
 
       <div className="mb-6 space-y-3">

@@ -97,13 +97,14 @@ export default function Book() {
     <form onSubmit={submit} className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <fieldset disabled={!!ref} className="min-w-0 space-y-6">
         <div>
-          <Link to={`/courses/${s.course_slug}`} className="text-sm text-navy-600">← Back to course</Link>
-          <h1 className="mt-2 text-2xl font-extrabold text-navy-900">Book: {levelLabel(s.course_title!, s.level_name!)}</h1>
-          <p className="text-slate-600">{fmtRange(s.start_date!, s.end_date!)} · {s.venue}</p>
+          <Link to={`/courses/${s.course_slug}`} className="text-sm font-bold text-navy-600 hover:text-navy-900">← Back to course</Link>
+          <p className="mt-4 text-xs font-extrabold uppercase tracking-[0.18em] text-accent-deep">Checkout</p>
+          <h1 className="display mt-1 text-4xl text-navy-900 sm:text-5xl">{levelLabel(s.course_title!, s.level_name!)}</h1>
+          <p className="mt-1 text-slate-600">{fmtRange(s.start_date!, s.end_date!)} · {s.venue}</p>
         </div>
 
         <Card className="space-y-4">
-          <h2 className="font-bold text-navy-900">Your details</h2>
+          <h2 className="flex items-center gap-3 text-lg font-extrabold text-navy-900"><Step n={1} />Your details</h2>
           {!auth && <p className="text-sm text-slate-600">Already have an account? <Link to={`/login?next=/book/${sessionId}`} className="text-navy-600 underline">Sign in</Link> to fill this in for you. You don't need one to book.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Full name"><Input required value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} autoComplete="name" /></Field>
@@ -115,7 +116,7 @@ export default function Book() {
 
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-navy-900">Who is attending?</h2>
+            <h2 className="flex items-center gap-3 text-lg font-extrabold text-navy-900"><Step n={2} />Who is attending?</h2>
             <span className="text-sm text-slate-500">{seatsLeft} seats left</span>
           </div>
           {attendees.map((a, i) => (
@@ -131,12 +132,12 @@ export default function Book() {
         </Card>
 
         <Card className="space-y-3">
-          <h2 className="font-bold text-navy-900">How would you like to pay?</h2>
+          <h2 className="flex items-center gap-3 text-lg font-extrabold text-navy-900"><Step n={3} />How would you like to pay?</h2>
           {([
             ['card', 'Pay now online', 'Card, Apple Pay, Capitec Pay or EFT through Paystack. Your seat is confirmed straight away.'],
             ['invoice', 'Company invoice / EFT', 'We hold your seat for 48 hours and email our banking details. Your seat is confirmed when the payment arrives.'],
           ] as const).map(([v, t, d]) => (
-            <label key={v} className={cx('flex cursor-pointer gap-3 rounded-xl p-4 ring-1', method === v ? 'bg-navy-50 ring-navy-600' : 'ring-slate-200')}>
+            <label key={v} className={cx('flex cursor-pointer gap-3 rounded-xl p-4 ring-1 transition', method === v ? 'bg-accent-wash ring-2 ring-amber-brand' : 'ring-slate-200 hover:ring-slate-300')}>
               <input type="radio" name="method" checked={method === v} onChange={() => setMethod(v)} className="mt-1" />
               <span><span className="block font-semibold">{t}</span><span className="text-sm text-slate-600">{d}</span></span>
             </label>
@@ -148,13 +149,16 @@ export default function Book() {
       </fieldset>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <Card className="space-y-4">
-          <h2 className="font-bold text-navy-900">Summary</h2>
-          <div className="space-y-1 text-sm">
-            <div className="flex justify-between"><span>{levelLabel(s.course_title!, s.level_name!)}</span></div>
-            <div className="flex justify-between text-slate-600"><span>{rand(s.price_cents)} × {attendees.length}</span><span>{rand(total)}</span></div>
+        <div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-lift">
+          <div className="relative bg-navy-900 px-6 py-5 text-white">
+            <div className="absolute inset-0 bg-contours" />
+            <p className="relative text-[11px] font-extrabold uppercase tracking-[0.2em] text-amber-brand">Your booking</p>
+            <p className="relative mt-1 text-lg font-extrabold leading-snug">{levelLabel(s.course_title!, s.level_name!)}</p>
+            <p className="relative mt-1 text-sm text-navy-200">{fmtRange(s.start_date!, s.end_date!)}</p>
           </div>
-          <div className="flex justify-between border-t pt-3 text-lg font-bold"><span>Total</span><span>{rand(total)}</span></div>
+          <div className="space-y-4 p-6">
+          <div className="flex justify-between text-sm text-slate-600"><span>{rand(s.price_cents)} × {attendees.length} {attendees.length === 1 ? 'person' : 'people'}</span><span>{rand(total)}</span></div>
+          <div className="flex items-end justify-between border-t border-dashed border-slate-200 pt-4"><span className="font-bold text-navy-900">Total</span><span className="font-display text-4xl font-bold text-navy-900">{rand(total)}</span></div>
           <p className="text-xs text-slate-500">Prices include VAT.</p>
           <label className="flex gap-2 text-sm">
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5" />
@@ -162,10 +166,13 @@ export default function Book() {
           </label>
           {error && <Alert kind="error">{error}</Alert>}
           {ref && <p className="text-xs text-slate-500">Seat held under booking {ref}.</p>}
-          <Button type="submit" busy={busy} className="w-full">{method === 'card' ? `Pay ${rand(total)}` : 'Hold my seat'}</Button>
+          <Button type="submit" variant="accent" busy={busy} className="!h-12 w-full !text-[15px]">{method === 'card' ? `Pay ${rand(total)}` : 'Hold my seat'}</Button>
           {method === 'card' && <p className="text-center text-xs text-slate-500">You'll pay on Paystack's secure page. We never see your card details.</p>}
-        </Card>
+          </div>
+        </div>
       </aside>
     </form>
   )
 }
+
+const Step = ({ n }: { n: number }) => <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy-900 font-display text-sm font-bold text-amber-brand">{n}</span>

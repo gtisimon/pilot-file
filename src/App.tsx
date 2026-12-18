@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
 import { useEffect } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
@@ -59,9 +59,13 @@ export default function App() {
             <Route path="resources/:id" element={<ResourceView />} />
             <Route path="jobs" element={<Jobs />} />
             <Route path="hire" element={<Hire />} />
-            <Route path="gigs" element={<Gigs />} />
-            <Route path="gigs/new" element={<RequireAuth><GigNew /></RequireAuth>} />
-            <Route path="gigs/:id" element={<GigDetail />} />
+            <Route path="projects" element={<Gigs />} />
+            <Route path="projects/new" element={<RequireAuth><GigNew /></RequireAuth>} />
+            <Route path="projects/:id" element={<GigDetail />} />
+            {/* Old links from when projects were called gigs */}
+            <Route path="gigs" element={<Navigate to="/projects" replace />} />
+            <Route path="gigs/new" element={<Navigate to="/projects/new" replace />} />
+            <Route path="gigs/:id" element={<OldGigLink />} />
             <Route path="jobs/:id" element={<JobDetail />} />
             <Route path="market" element={<Market />} />
             <Route path="market/new" element={<RequireAuth><MarketEdit /></RequireAuth>} />
@@ -77,4 +81,9 @@ export default function App() {
       </BrowserRouter>
     </AuthProvider>
   )
+}
+
+function OldGigLink() {
+  const { id } = useParams()
+  return <Navigate to={`/projects/${id}`} replace />
 }

@@ -1,12 +1,12 @@
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
-import { Card, PageTitle } from '../components/ui'
+import { Card, PageHero } from '../components/ui'
 import { OPERATOR, PRIVACY_VERSION, TERMS_VERSION } from '../lib/policies'
 
 // NOTE: placeholder policy wording. Simon to confirm the operating company, refund terms and class minimums.
 export function Terms() {
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title="Booking terms and refunds" />
+      <PageHero title="Booking terms and refunds" />
       <Card className="prose-pf text-slate-700">
         <h2>Prices and payment</h2>
         <p>Prices are per person and include VAT. Online bookings are paid in full at the time of booking through Paystack. Company bookings may pay by EFT against an invoice; the seat is held for 48 hours and confirmed when payment arrives.</p>
@@ -33,7 +33,7 @@ export function Terms() {
 
 const Doc = ({ title, version, children }: { title: string; version: string; children: React.ReactNode }) => (
   <div className="mx-auto max-w-3xl">
-    <PageTitle title={title} sub={`Version ${version}`} />
+    <PageHero title={title} sub={`Version ${version}`} />
     <Card className="prose-pf text-slate-700">{children}</Card>
   </div>
 )
@@ -57,7 +57,7 @@ export function TermsOfUse() {
         <li>Lets you book and pay for drone short courses delivered by Focus Air (SACAA/1174/ATO) and its partners.</li>
         <li>Provides a free electronic remote pilot logbook, free resources and course notes.</li>
         <li>Provides a jobs board and profiles that connect drone pilots with employers.</li>
-        <li>Provides a gigs marketplace where anyone can post a drone job and operators can quote for it.</li>
+        <li>Provides a projects marketplace where anyone can post a drone job and operators can quote for it.</li>
         <li>Sells premium digital resources, such as guides and templates.</li>
         <li>When switched on, provides a buy and sell section where users can list drone equipment for sale.</li>
       </ul>
@@ -96,9 +96,9 @@ export function TermsOfUse() {
         <li>Requests for staff or drone services sent through the Platform are enquiries only. Any service we supply is subject to a separate written quote and agreement.</li>
       </ul>
 
-      <h2>6A. Gigs marketplace</h2>
+      <h2>6A. Projects marketplace</h2>
       <ul>
-        <li>Anyone with an account may post a drone job ("gig"). Operators may submit a quote ("bid"). Pilot File only introduces the parties. The contract for the work is between the client and the operator, who are each responsible for its terms, payment, insurance, tax and performance.</li>
+        <li>Anyone with an account may post a drone job ("project"). Operators may submit a quote ("bid"). Pilot File only introduces the parties. The contract for the work is between the client and the operator, who are each responsible for its terms, payment, insurance, tax and performance.</li>
         <li>An operator who bids confirms that the work will be flown legally: by licensed remote pilots, with registered aircraft, under the operator certificate (ROC/UASOC) stated in the bid, and with any airspace or other approvals the job needs.</li>
         <li>Clients must describe the job honestly, including site hazards, and must have the right to allow the flight and the capture of images or data at the site.</li>
         <li>Contact details are shared between a client and an operator only once a bid is accepted. Do not use them for anything other than that job.</li>

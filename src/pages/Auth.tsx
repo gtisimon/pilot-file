@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SITE_URL, supabase } from '../lib/supabase'
-import { Alert, Button, Card, Field, Input, cx } from '../components/ui'
+import { Alert, Button, Field, Input, cx } from '../components/ui'
 import { Logo } from '../components/Layout'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/policies'
 
@@ -9,9 +9,27 @@ const redirect = (path: string) => `${window.location.origin.startsWith('http') 
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-md py-6">
-      <div className="mb-6 flex justify-center"><Logo /></div>
-      <Card className="space-y-4"><h1 className="text-xl font-bold text-navy-900">{title}</h1>{children}</Card>
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-lift lg:grid-cols-2">
+      <div className="relative hidden overflow-hidden bg-navy-950 p-10 text-white lg:block">
+        <img src="/img/pilot-flying.webp" alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-navy-950/30" />
+        <div className="relative flex h-full flex-col justify-between">
+          <Logo light />
+          <div>
+            <p className="display text-5xl">Your flying,<br /><span className="text-amber-brand">on file.</span></p>
+            <ul className="mt-6 space-y-2.5 text-sm text-navy-100">
+              {['Free SACAA Part 101 logbook that works offline', 'Book courses and keep your certificates', 'Apply for drone jobs and quote on drone projects'].map((t) => (
+                <li key={t} className="flex gap-2.5"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-brand" />{t}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div className="space-y-5 p-6 sm:p-10">
+        <div className="lg:hidden"><Logo /></div>
+        <h1 className="display text-4xl text-navy-900">{title}</h1>
+        {children}
+      </div>
     </div>
   )
 }

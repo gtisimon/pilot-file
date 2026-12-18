@@ -1,20 +1,73 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/barlow-condensed/500.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
 
 @theme {
-  --color-navy-50: #eef4fb;
-  --color-navy-100: #d5e3f3;
-  --color-navy-600: #1d4e89;
-  --color-navy-700: #163d6e;
-  --color-navy-800: #0f2f57;
-  --color-navy-900: #0b2545;
-  --color-sky-brand: #38bdf8;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Pilot File palette: night-sky navy with a rust accent (Simon chose rust, 2026-12-15). The accent tokens keep the name "amber-brand". */
+  --color-ink: #060c1a;
+  --color-navy-50: #eef3fc;
+  --color-navy-100: #d9e3f6;
+  --color-navy-200: #b4c6ea;
+  --color-navy-300: #8aa5dc;
+  --color-navy-400: #5d7fca;
+  --color-navy-500: #3d63bd;
+  --color-navy-600: #2c50a6;
+  --color-navy-700: #1f3a7a;
+  --color-navy-800: #142a59;
+  --color-navy-900: #0c1a38;
+  --color-navy-950: #08122a;
+  --color-amber-brand: #b84a12;
+  --color-amber-soft: #ec9566;
+  --color-sky-brand: #b84a12;
+  --color-accent-deep: #8a360b;
+  --color-accent-wash: #fcefe8;
+  --color-on-accent: #ffffff;
+  --color-paper: #f4f6fa;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Barlow Condensed", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: 0 1px 2px rgb(12 26 56 / 0.04), 0 12px 32px -16px rgb(12 26 56 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(12 26 56 / 0.06), 0 24px 48px -20px rgb(12 26 56 / 0.35);
+  --animate-drift: drift 40s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 2s ease-out infinite;
+
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(52 211 153 / 0); } }
 }
 
-html { -webkit-tap-highlight-color: transparent; }
-body { @apply bg-slate-50 text-slate-900 antialiased; padding-bottom: env(safe-area-inset-bottom); }
-.prose-pf h2 { @apply text-lg font-semibold mt-5 mb-2; }
-.prose-pf h3 { @apply font-semibold mt-4 mb-1; }
-.prose-pf p { @apply my-2; }
-.prose-pf ul { @apply list-disc pl-5 my-2 space-y-1; }
-.prose-pf a { @apply text-navy-600 underline; }
+
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body { @apply bg-paper text-slate-900 antialiased; overflow-x: clip; font-feature-settings: "ss01", "cv11"; }
+::selection { @apply bg-amber-brand text-white; }
+
+.font-display { font-family: var(--font-display); letter-spacing: 0.005em; }
+.display { font-family: var(--font-display); @apply font-bold uppercase leading-[0.92] tracking-tight; }
+
+/* Topographic contour lines, used on dark hero bands */
+.bg-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='400' viewBox='0 0 800 400'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.07' stroke-width='1.2'%3E%3Cpath d='M0 60 C120 20 220 110 360 70 S620 10 800 60'/%3E%3Cpath d='M0 100 C140 60 240 150 380 110 S630 50 800 100'/%3E%3Cpath d='M0 140 C150 100 260 190 400 150 S640 90 800 140'/%3E%3Cpath d='M0 180 C160 140 280 230 420 190 S650 130 800 180'/%3E%3Cpath d='M0 220 C170 180 300 270 440 230 S660 170 800 220'/%3E%3Cpath d='M0 260 C180 220 320 310 460 270 S670 210 800 260'/%3E%3Cpath d='M0 300 C190 260 340 350 480 310 S680 250 800 300'/%3E%3Cpath d='M0 340 C200 300 360 390 500 350 S690 290 800 340'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 800px 400px;
+}
+.bg-grid {
+  background-image: linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.bg-dots { background-image: radial-gradient(rgb(12 26 56 / 0.09) 1px, transparent 1px); background-size: 20px 20px; }
+
+/* Full-bleed inside the centred <main> container */
+.bleed { position: relative; left: 50%; width: 100vw; margin-left: -50vw; }
+
+.glass { @apply bg-white/[0.06] ring-1 ring-white/10 backdrop-blur-xl; }
+
+.prose-pf h2 { @apply mt-6 mb-2 text-lg font-bold text-navy-900; }
+.prose-pf h3 { @apply mt-4 mb-1 font-bold text-navy-900; }
+.prose-pf p { @apply my-2 leading-relaxed; }
+.prose-pf ul { @apply my-2 list-disc space-y-1 pl-5 marker:text-amber-brand; }
+.prose-pf a { @apply font-semibold text-navy-600 underline decoration-navy-200 underline-offset-2; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
