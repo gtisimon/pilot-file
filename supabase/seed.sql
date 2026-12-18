@@ -34,7 +34,7 @@ with c as (
          'Use of training aircraft, controllers and batteries for all practical sessions',
          'Course notes and checklists to keep', 'Certificate of completion issued by Focus Air'],
    array['ID or passport', 'Closed shoes, hat, sunscreen and water for field sessions', 'Notebook and pen',
-         'Your own drone if you have one (optional)', 'A laptop for the editing sessions', 'A portable drive or spare SD cards'],
+         'A laptop for the editing sessions', 'A portable drive or spare SD cards'],
    array['Set shutter, ISO, aperture, frame rate and white balance manually and choose the right ND filter',
          'Set up the gimbal and controller for smooth movement',
          'Plan a shoot with a shot list, a recce and a sun-position check',
@@ -98,8 +98,7 @@ with c as (
          'Use of training aircraft, controllers and batteries for all practical sessions',
          'Course notes and checklists to keep', 'Certificate of completion issued by Focus Air',
          'Care checklist, battery log and maintenance log templates'],
-   array['ID or passport', 'Closed shoes, hat, sunscreen and water for field sessions', 'Notebook and pen',
-         'Your own drone, batteries and controller if you have them (optional)'],
+   array['ID or passport', 'Closed shoes, hat, sunscreen and water for field sessions', 'Notebook and pen'],
    array['Explain what a user may do themselves and what must go to a service centre or licensed technician',
          'Charge, store, transport and retire flight batteries safely and read battery health data',
          'Update firmware on aircraft, controller and batteries in the right order, at the right time',
@@ -115,9 +114,9 @@ with c as (
 insert into public.course_levels (course_id, name, days, price_cents, format, extra_outcomes, sort)
 select c.id, v.name, v.days, v.price_cents, v.format, v.extra, v.sort
 from c join (values
-  ('drone-intro', 'Course', 2, 395000, 'Day 1 classroom, Day 2 field', array[]::text[], 0),
+  ('drone-intro', 'Course', 2, 345000, 'Day 1 classroom, Day 2 field', array[]::text[], 0),
   ('film-and-media', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 field and edit', array[]::text[], 0),
-  ('film-and-media', 'Advanced', 5, 975000, 'Basic programme plus cinema workflow, a crew production day and post-production',
+  ('film-and-media', 'Advanced', 5, 1450000, 'Basic programme plus cinema workflow, a crew production day and post-production',
     array['Shoot in Log and RAW formats and expose with histogram, zebras and false colour',
           'Fly complex combined-axis moves and use parallax and long lenses deliberately',
           'Work as pilot or camera operator in a dual-operator crew',
@@ -126,7 +125,7 @@ from c join (values
           'Grade Log footage, finish a short film and build a showreel',
           'Quote, price and license aerial work'], 1),
   ('survey-mapping-inspections', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 field and processing', array[]::text[], 0),
-  ('survey-mapping-inspections', 'Advanced', 5, 975000, 'Basic programme plus advanced survey, inspections and a capstone deliverable',
+  ('survey-mapping-inspections', 'Advanced', 5, 1450000, 'Basic programme plus advanced survey, inspections and a capstone deliverable',
     array['Run RTK and PPK workflows and report accuracy against independent checkpoints',
           'Plan corridor, oblique and facade missions for 3D models',
           'Produce terrain models, contours, cut-and-fill and stockpile volumes and export to CAD and GIS',
@@ -134,7 +133,7 @@ from c join (values
           'Set up a thermal camera correctly and plan a thermal inspection',
           'Inspect solar plants, roofs, power lines, towers and structures safely'], 1),
   ('drone-dock-operations', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 hands-on with the dock', array[]::text[], 0),
-  ('drone-dock-operations', 'Advanced', 5, 975000, 'Basic programme plus site survey, commissioning, maintenance and a capstone design',
+  ('drone-dock-operations', 'Advanced', 5, 1850000, 'Basic programme plus site survey, commissioning, maintenance and a capstone design',
     array['Survey a site for GNSS, radio, obstacles, power, network and security',
           'Describe mounting, earthing, power and network installation requirements',
           'Follow a commissioning workflow from power-on to first automated flight',
@@ -142,7 +141,7 @@ from c join (values
           'Design mission sets for security, inspection and progress-monitoring scenarios',
           'Carry out scheduled dock maintenance and manage firmware'], 1),
   ('drone-care-maintenance', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 hands-on workshop', array[]::text[], 0),
-  ('drone-care-maintenance', 'Advanced', 5, 975000, 'Basic programme plus three days of advanced maintenance and repair work and a final project', array[]::text[], 1)
+  ('drone-care-maintenance', 'Advanced', 5, 1450000, 'Basic programme plus three days of advanced maintenance and repair work and a final project', array[]::text[], 1)
 ) as v(slug, name, days, price_cents, format, extra, sort) on v.slug = c.slug
 where not exists (select 1 from public.course_levels l where l.course_id = c.id and l.name = v.name);
 

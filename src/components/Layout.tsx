@@ -48,7 +48,7 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <PolicyGate />
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 pt-[env(safe-area-inset-top)] text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 px-4 lg:px-10">
           <Link to="/" aria-label="Pilot File home"><Logo light /></Link>
           <nav className="hidden items-center gap-0.5 lg:flex">
             {visible.map((i) => (
@@ -107,7 +107,7 @@ export default function Layout() {
 
       <footer className="relative overflow-hidden bg-navy-950 pb-24 text-navy-200 lg:pb-0">
         <div className="pointer-events-none absolute inset-0 bg-contours opacity-60" />
-        <div className="relative mx-auto max-w-6xl px-4 pt-14">
+        <div className="relative mx-auto max-w-[1520px] px-4 lg:px-10 pt-14">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
               <Logo light />
