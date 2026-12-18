@@ -18,7 +18,7 @@ NAMES = {
 BG, WHITE, GOLD = (16, 27, 51), (255, 255, 255), (245, 166, 35)
 
 def care_prices(im):
-    """Drone Care was 1 day R2,500; it is now Basic 2 days R7,500 / Advanced 5 days R9,750.
+    """Drone Care was 1 day R2,500; it is now Basic 2 days R7,500 / Advanced 5 days (R9,750 then; R14,500 from 2026-12-18).
     Swap its single price box for the two boxes from the Film and Media poster (same prices)."""
     film = Image.open(f'{SRC}/03 Film and Media.png').convert('RGB')
     a = np.array(im)
