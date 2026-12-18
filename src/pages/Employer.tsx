@@ -1,3 +1,4 @@
+import { Avatar } from '../components/Avatar'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import { supabase, type Tables } from '../lib/supabase'
@@ -141,10 +142,13 @@ function PilotCard({ p, extra }: { p: Pilot; extra?: React.ReactNode }) {
   return (
     <div className="rounded-xl p-4 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="flex items-start gap-3">
+          <Avatar path={p.avatar_path} name={p.full_name} size="md" className="!ring-slate-100" />
+          <div>
           <p className="font-semibold text-navy-900">{p.full_name}</p>
           {p.headline && <p className="text-sm text-navy-700">{p.headline}</p>}
           <p className="text-sm text-slate-600">{[p.region, p.rpc_number && `RPC ${p.rpc_number}`, p.experience_years != null && `${p.experience_years} yrs flying`].filter(Boolean).join(' · ')}</p>
+          </div>
         </div>
         {h && <p className="text-right text-sm"><b>{hours(Number(h.total_minutes))}</b> h logged · {String(h.total_flights)} flights<br /><span className="text-slate-500">{hours(Number(h.bvlos_minutes))} h BVLOS</span></p>}
       </div>

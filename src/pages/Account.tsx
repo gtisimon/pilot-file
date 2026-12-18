@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { fmtRange, hours, levelLabel, rand } from '../lib/format'
 import { Alert, Badge, Button, Card, Empty, Field, Input, PageHero, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 import { ExperienceEditor, QualificationsEditor } from '../components/PilotProfile'
+import { AvatarUploader } from '../components/Avatar'
 
 type MyBooking = {
   reference: string; status: string; amount_cents: number; seats: number
@@ -94,6 +95,7 @@ export default function Account() {
         {profile!.role !== 'employer' ? (
           <Card>
             <h2 className="mb-4 font-bold text-navy-900">About me</h2>
+            <div className="mb-5 border-b border-slate-100 pb-5"><AvatarUploader uid={profile!.id} name={profile!.full_name} path={profile!.avatar_path} onChange={refreshProfile} /></div>
             <form onSubmit={save} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Full name"><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></Field>
@@ -120,7 +122,7 @@ export default function Account() {
             </form>
           </Card>
         ) : (
-          <Card><h2 className="font-bold text-navy-900">Employer account</h2><p className="mt-2 text-sm text-slate-600">Manage your company, jobs and applicants on the <Link to="/employer" className="text-navy-600 underline">employer page</Link>.</p></Card>
+          <Card><div className="mb-5 border-b border-slate-100 pb-5"><AvatarUploader uid={profile!.id} name={profile!.full_name} path={profile!.avatar_path} onChange={refreshProfile} /></div><h2 className="font-bold text-navy-900">Employer account</h2><p className="mt-2 text-sm text-slate-600">Manage your company, jobs and applicants on the <Link to="/employer" className="text-navy-600 underline">employer page</Link>.</p></Card>
         )}
       </div>}
     </>
