@@ -114,7 +114,7 @@ with c as (
 insert into public.course_levels (course_id, name, days, price_cents, format, extra_outcomes, sort)
 select c.id, v.name, v.days, v.price_cents, v.format, v.extra, v.sort
 from c join (values
-  ('drone-intro', 'Course', 2, 395000, 'Day 1 classroom, Day 2 field', array[]::text[], 0),
+  ('drone-intro', 'Course', 2, 345000, 'Day 1 classroom, Day 2 field', array[]::text[], 0),
   ('film-and-media', 'Basic', 2, 750000, 'Day 1 classroom, Day 2 field and edit', array[]::text[], 0),
   ('film-and-media', 'Advanced', 5, 975000, 'Basic programme plus cinema workflow, a crew production day and post-production',
     array['Shoot in Log and RAW formats and expose with histogram, zebras and false colour',
