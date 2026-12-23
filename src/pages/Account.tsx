@@ -6,6 +6,7 @@ import { fmtRange, hours, levelLabel, rand } from '../lib/format'
 import { Alert, Badge, Button, Card, Empty, Field, Input, PageHero, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 import { ExperienceEditor, QualificationsEditor } from '../components/PilotProfile'
 import { AvatarUploader } from '../components/Avatar'
+import DeleteAccount from '../components/DeleteAccount'
 
 type MyBooking = {
   reference: string; status: string; amount_cents: number; seats: number
@@ -125,6 +126,7 @@ export default function Account() {
           <Card><div className="mb-5 border-b border-slate-100 pb-5"><AvatarUploader uid={profile!.id} name={profile!.full_name} path={profile!.avatar_path} onChange={refreshProfile} /></div><h2 className="font-bold text-navy-900">Employer account</h2><p className="mt-2 text-sm text-slate-600">Manage your company, jobs and applicants on the <Link to="/employer" className="text-navy-600 underline">employer page</Link>.</p></Card>
         )}
       </div>}
+      {tab === 'overview' && <DeleteAccount />}
     </>
   )
 }

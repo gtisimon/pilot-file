@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { payments, supabase } from '../lib/supabase'
+import { Browser } from '@capacitor/browser'
+import { isApp } from '../lib/native'
 import { useAuth } from '../lib/auth'
 import { fmtRange, levelLabel, rand } from '../lib/format'
 import { Alert, Badge, ButtonLink, Card, Empty, Loading, Spinner, statusLabel, statusTone } from '../components/ui'
@@ -40,6 +42,7 @@ export default function BookingStatus() {
           await new Promise((r) => setTimeout(r, 4000))
         }
         setChecking(false)
+        if (isApp && status === 'paid') Browser.close().catch(() => undefined)
       }
     })()
     return () => { stop = true }

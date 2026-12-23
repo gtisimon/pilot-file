@@ -1,12 +1,26 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type Session } from '@supabase/supabase-js'
 import type { Database } from './database.types'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
 
+// Supabase's own default name, spelled out so storedSession() can read it.
+const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
+
 export const supabase = createClient<Database>(url, key, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  auth: { storageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 })
+
+/**
+ * The sign-in saved on this device, even if it has expired. Offline, Supabase can't renew an expired sign-in and reports
+ * "signed out" although it keeps the saved one; the logbook must still open. Supabase deletes it on a real sign-out.
+ */
+export function storedSession(): Session | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(storageKey) ?? 'null')
+    return s?.user?.id ? s : null
+  } catch { return null }
+}
 
 export type Tables<T extends keyof Database['public']['Tables']> = Database['public']['Tables'][T]['Row']
 export type Views<T extends keyof Database['public']['Views']> = Database['public']['Views'][T]['Row']

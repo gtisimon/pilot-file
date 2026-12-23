@@ -1,8 +1,7 @@
-import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom'
 import { useEffect } from 'react'
-import { Capacitor } from '@capacitor/core'
-import { App as CapApp } from '@capacitor/app'
 import { AuthProvider } from './lib/auth'
+import { startApp } from './lib/native'
 import Layout, { RequireAuth } from './components/Layout'
 import Home from './pages/Home'
 import Courses from './pages/Courses'
@@ -23,16 +22,10 @@ import Gigs, { GigDetail, GigNew } from './pages/Gigs'
 import Market, { MarketDetail, MarketEdit } from './pages/Market'
 import { Empty } from './components/ui'
 
-// In the mobile app, links back from Paystack or email (pilotfile.co.za/...) open the matching screen.
-function DeepLinks() {
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return
-    const sub = CapApp.addListener('appUrlOpen', ({ url }) => {
-      const u = new URL(url)
-      window.location.href = u.pathname + u.search + u.hash
-    })
-    return () => { sub.then((s) => s.remove()) }
-  }, [])
+// The parts only the Android and iOS apps need. Does nothing on the website.
+function NativeApp() {
+  const nav = useNavigate()
+  useEffect(() => startApp(nav), []) // eslint-disable-line react-hooks/exhaustive-deps
   return null
 }
 
@@ -40,7 +33,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <DeepLinks />
+        <NativeApp />
         <Routes>
           <Route path="logbook/print" element={<RequireAuth><LogbookPrint /></RequireAuth>} />
           <Route element={<Layout />}>

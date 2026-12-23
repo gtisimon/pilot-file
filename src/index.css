@@ -4,6 +4,10 @@
 @import "@fontsource/barlow-condensed/600.css";
 @import "@fontsource/barlow-condensed/700.css";
 
+/* Room for the notch, status bar and gesture bar. Older Android web views only get the --safe-area-inset-* values, which the app sets. */
+@utility pt-safe { padding-top: var(--safe-area-inset-top, env(safe-area-inset-top)); }
+@utility pb-safe { padding-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom)); }
+
 @theme {
   /* Pilot File palette: night-sky navy with a rust accent (Simon chose rust, 2026-12-15). The accent tokens keep the name "amber-brand". */
   --color-ink: #060c1a;

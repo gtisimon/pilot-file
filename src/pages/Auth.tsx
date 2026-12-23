@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { SITE_URL, supabase } from '../lib/supabase'
+import { supabase } from '../lib/supabase'
+import { RETURN_ORIGIN } from '../lib/native'
 import { Alert, Button, Field, Input, cx } from '../components/ui'
 import { Logo } from '../components/Layout'
 import { PRIVACY_VERSION, TERMS_VERSION } from '../lib/policies'
 
-const redirect = (path: string) => `${window.location.origin.startsWith('http') ? window.location.origin : SITE_URL}${path}`
+const redirect = (path: string) => RETURN_ORIGIN + path
 
 function Shell({ title, children }: { title: string; children: React.ReactNode }) {
   return (

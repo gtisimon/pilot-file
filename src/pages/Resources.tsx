@@ -4,6 +4,7 @@ import { payments, supabase, type Tables } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { goToPaystack } from '../lib/checkout'
 import { rand } from '../lib/format'
+import { isApp, openUrl } from '../lib/native'
 import { Markdown } from '../components/Markdown'
 import { Alert, Badge, Button, Card, Empty, Input, Loading, PageTitle, PageHero, Spinner, cx } from '../components/ui'
 
@@ -16,7 +17,7 @@ const FILTERS = [
   { key: 'templates', label: 'Templates and checklists' },
   { key: 'Guide', label: 'Guides' },
   { key: 'Link', label: 'Useful links' },
-  { key: 'premium', label: 'Premium' },
+  ...(isApp ? [] : [{ key: 'premium', label: 'Premium' } as const]),
   { key: 'mine', label: 'My purchases' },
 ] as const
 type FilterKey = (typeof FILTERS)[number]['key']
@@ -31,6 +32,10 @@ function matches(r: R, f: FilterKey, owned: Set<string>) {
     default: return r.kind === f
   }
 }
+
+// Apple and Google only allow digital items to be sold in an app through their own payment systems, so the apps
+// don't list premium items the user hasn't already bought. Course bookings are in-person training and are not affected.
+const listed = (r: { id: string; price_cents: number }, owned: Set<string>) => !isApp || r.price_cents === 0 || owned.has(r.id)
 
 function PriceBadge({ r, owned }: { r: R | Tables<'resources'>; owned: boolean }) {
   if (r.price_cents === 0) return <Badge tone="green">Free</Badge>
@@ -58,13 +63,13 @@ export default function Resources() {
   const shown = useMemo(() => {
     if (!items) return []
     const term = q.trim().toLowerCase()
-    return items.filter((r) => matches(r, filter, owned)
+    return items.filter((r) => listed(r, owned) && matches(r, filter, owned)
       && (!term || `${r.title} ${r.summary} ${r.category}`.toLowerCase().includes(term)))
   }, [items, filter, owned, q])
 
   if (!items) return <Loading />
 
-  const featured = filter === 'all' && !q ? items.filter((r) => r.featured) : []
+  const featured = filter === 'all' && !q ? items.filter((r) => r.featured && listed(r, owned)) : []
   const groups = new Map<string, R[]>()
   const featuredIds = new Set(featured.map((r) => r.id))
   for (const r of shown) {
@@ -75,7 +80,7 @@ export default function Resources() {
 
   return (
     <>
-      <PageHero eyebrow="Learn" title="Training and resources" sub="Free lessons, tips, templates and useful links for drone pilots. Premium guides go deeper." />
+      <PageHero eyebrow="Learn" title="Training and resources" sub={`Free lessons, tips, templates and useful links for drone pilots.${isApp ? '' : ' Premium guides go deeper.'}`} />
       {!session && <p className="mb-4 text-sm text-slate-600">Booked a course? <Link to="/login?next=/resources" className="font-semibold text-navy-600">Sign in</Link> with your booking email to see your course notes.</p>}
 
       <div className="mb-6 space-y-3">
@@ -191,7 +196,7 @@ export function ResourceView() {
     setBusy(true)
     const { data, error } = await supabase.storage.from('resources').createSignedUrl(r!.file_path!, 300)
     setBusy(false)
-    if (data) window.open(data.signedUrl, '_blank')
+    if (data) openUrl(data.signedUrl)
     else setErr(error?.message ?? 'Could not open the file.')
   }
 
@@ -207,6 +212,8 @@ export function ResourceView() {
       setErr(e instanceof Error ? e.message : 'Could not start the payment')
     } finally { setBusy(false) }
   }
+
+  if (isApp && r.price_cents > 0 && !unlocked && !checking) return <Empty>This item isn't available in the app.</Empty>
 
   const video = r.video_url ? youTubeEmbed(r.video_url) : null
   const paid = r.price_cents > 0

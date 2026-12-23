@@ -4,6 +4,7 @@ import { supabase, type Tables } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { fmtDate } from '../lib/format'
 import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea } from '../components/ui'
+import ReportLink from '../components/ReportLink'
 
 type Job = Tables<'jobs'> & { employer: { company_name: string; region: string | null; website: string | null; description: string | null } }
 
@@ -92,6 +93,7 @@ export function JobDetail() {
           <p className="whitespace-pre-line">{job.employer.description}</p>
           {job.employer.website && <a href={job.employer.website} target="_blank" rel="noreferrer" className="text-navy-600 underline">{job.employer.website}</a>}
         </Card>
+        <ReportLink what="job" />
       </div>
       <aside className="lg:pt-14">
         <Card className="space-y-3">

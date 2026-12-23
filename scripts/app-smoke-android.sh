@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Installs the release build on an emulator, opens it, and fails if it crashes. Screenshots go to the folder given.
+set -euo pipefail
+OUT=$1
+export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+IMAGE='system-images;android-36;google_apis;x86_64'
+(yes || true) | sdkmanager --install emulator "$IMAGE" >/dev/null
+echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >/tmp/emulator.log 2>&1 &
+timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+adb install "$OUT/PilotFile.apk"
+adb logcat -c
+adb shell am start -W -n za.co.pilotfile.app/.MainActivity
+sleep 25
+adb exec-out screencap -p > "$OUT/android-1-home.png"
+adb shell am start -W -a android.intent.action.VIEW -d https://pilotfile.co.za/logbook za.co.pilotfile.app
+sleep 8
+adb exec-out screencap -p > "$OUT/android-2-link-to-logbook.png"
+adb logcat -d > "$OUT/logcat.txt"
+adb shell pidof za.co.pilotfile.app || { echo "::error::The app closed by itself"; grep -A30 'FATAL EXCEPTION' "$OUT/logcat.txt" || true; exit 1; }
+adb emu kill || true

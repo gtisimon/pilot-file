@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, rand, today } from '../lib/format'
 import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea, cx, statusTone } from '../components/ui'
+import ReportLink from '../components/ReportLink'
 import { PilotDetails } from '../components/PilotProfile'
 
 type Gig = Tables<'gigs'>
@@ -165,6 +166,8 @@ export function GigDetail() {
           <p className="whitespace-pre-line">{gig.description}</p>
           {gig.deliverables && <><h2 className="font-bold text-navy-900">Deliverables</h2><p className="whitespace-pre-line">{gig.deliverables}</p></>}
         </Card>
+
+        <ReportLink what="project" />
 
         {contacts && (
           <Alert kind="success">

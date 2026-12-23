@@ -385,11 +385,11 @@ isOneToOne: true
                   ]
                 },"resource_purchases": {
                   Row: {
-                    "amount_cents": number,"created_at": string,"email": string,"emailed": boolean,"id": string,"notes": string | null,"paid_at": string | null,"paystack_reference": string | null,"reference": string,"resource_id": string,"status": string,"user_id": string
+                    "amount_cents": number,"created_at": string,"email": string,"emailed": boolean,"id": string,"notes": string | null,"paid_at": string | null,"paystack_reference": string | null,"reference": string,"resource_id": string,"status": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents": number,"created_at"?: string,"email": string,"emailed"?: boolean,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paystack_reference"?: string | null,"reference"?: string,"resource_id": string,"status"?: string,"user_id": string
+                    "amount_cents": number,"created_at"?: string,"email": string,"emailed"?: boolean,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paystack_reference"?: string | null,"reference"?: string,"resource_id": string,"status"?: string,"user_id": string | null
                   }
                   Update: {
                     "amount_cents"?: number,"created_at"?: string,"email"?: string,"emailed"?: boolean,"id"?: string,"notes"?: string | null,"paid_at"?: string | null,"paystack_reference"?: string | null,"reference"?: string,"resource_id"?: string,"status"?: string,"user_id"?: string

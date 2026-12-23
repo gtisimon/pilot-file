@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dist-app
 *.local
 
 # Editor directories and files
@@ -31,4 +32,9 @@ supabase/.temp
 supabase/functions/.env
 android/app/build
 ios/App/Pods
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
 supabase/functions/.ca.pem

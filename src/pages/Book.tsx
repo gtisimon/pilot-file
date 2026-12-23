@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Capacitor } from '@capacitor/core'
 import { Browser } from '@capacitor/browser'
+import { isApp, RETURN_ORIGIN } from '../lib/native'
 import { payments, supabase, type Views } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { fmtRange, levelLabel, rand } from '../lib/format'
@@ -68,14 +68,13 @@ export default function Book() {
         await payments({ action: 'start', reference: r }).catch(() => undefined)
         return nav(`/booking/${r}`)
       }
-      const native = Capacitor.isNativePlatform()
       const res = await payments<{ authorization_url?: string }>({
         action: 'start',
         reference: r,
-        callback_url: `${native ? import.meta.env.VITE_SITE_URL : window.location.origin}/booking/${r}`,
+        callback_url: `${RETURN_ORIGIN}/booking/${r}`,
       })
       if (res.authorization_url) {
-        if (native) {
+        if (isApp) {
           await Browser.open({ url: res.authorization_url })
           nav(`/booking/${r}?watch=1`)
         } else {

@@ -1,3 +1,4 @@
+import { isApp } from '../lib/native'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, BadgeCheck, BookOpen, Briefcase, CalendarCheck, CloudOff, FileDown, GraduationCap, LayoutGrid, MapPin, Plane, ShieldCheck, Users } from 'lucide-react'
@@ -81,7 +82,7 @@ export default function Home() {
           <Feature to="/logbook" className="md:col-span-2" icon={BookOpen} title="Free logbook" text="SACAA Part 101 logbook on your phone. Works offline, totals by aircraft, BVLOS and night." />
           <Feature to="/jobs" className="md:col-span-2" icon={Briefcase} title="Drone jobs" text="Approved employers post work. Show your licence and hours and apply in a tap." />
           <Feature to="/projects" className="md:col-span-3" icon={Plane} title="Drone projects" text="Anyone can post a drone job. Licensed operators send quotes, the client picks one." />
-          <Feature to="/resources" className="md:col-span-3" icon={LayoutGrid} title="Training resources" text="Free lessons, checklists and templates, plus premium guides when you want to go deeper." />
+          <Feature to="/resources" className="md:col-span-3" icon={LayoutGrid} title="Training resources" text={isApp ? 'Free lessons, checklists, templates and tips for drone pilots.' : 'Free lessons, checklists and templates, plus premium guides when you want to go deeper.'} />
         </div>
       </section>
 

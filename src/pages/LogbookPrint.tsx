@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { printPage } from '../lib/native'
 import { cachedEntries, sync, type Entry } from '../lib/offlineLogbook'
 import { fmtDate, hours } from '../lib/format'
 import { Button, Field, Input } from '../components/ui'
@@ -40,13 +41,14 @@ export default function LogbookPrint() {
 
   async function print() {
     await supabase.from('logbook_prints').insert({ from_date: from || rows[0]?.flight_date || null, to_date: to || rows.at(-1)?.flight_date || null, entries: rows.length })
-    window.print()
+    await printPage('Pilot File logbook')
   }
 
   let carried = before
   return (
     <div className="bg-white">
       <style>{`@page { size: A4 landscape; margin: 10mm } @media print { .no-print { display: none !important } .page { break-after: page } body { background: #fff } }`}</style>
+      <div className="no-print bg-navy-950 pt-safe" />
       <div className="no-print mx-auto max-w-5xl space-y-4 p-6">
         <Link to="/logbook" className="text-sm text-navy-600">← Back to logbook</Link>
         <h1 className="text-2xl font-bold text-navy-900">Print logbook</h1>
