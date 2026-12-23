@@ -79,7 +79,7 @@ export default function Courses() {
           </div>
           <p className="max-w-md text-sm text-slate-600">Tap a poster to see it full size and download it.</p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {allPosters.map((p) => <PosterCard key={p.src} poster={p} />)}
         </div>
       </section>
