@@ -18,6 +18,7 @@ import Resources, { ResourceView } from './pages/Resources'
 import Jobs, { JobDetail } from './pages/Jobs'
 import EmployerPage from './pages/Employer'
 import Admin from './pages/Admin'
+import Pilots from './pages/Pilots'
 import Hire from './pages/Hire'
 import Gigs, { GigDetail, GigNew } from './pages/Gigs'
 import Market, { MarketDetail, MarketEdit } from './pages/Market'
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="market/:id/edit" element={<RequireAuth><MarketEdit /></RequireAuth>} />
             <Route path="account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="logbook" element={<RequireAuth><Logbook /></RequireAuth>} />
+            <Route path="pilots" element={<RequireAuth><Pilots /></RequireAuth>} />
             <Route path="employer" element={<RequireAuth><EmployerPage /></RequireAuth>} />
             <Route path="admin" element={<RequireAuth role="admin"><Admin /></RequireAuth>} />
             <Route path="*" element={<Empty>Page not found.</Empty>} />

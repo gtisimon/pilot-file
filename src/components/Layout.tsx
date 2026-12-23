@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BookOpen, Briefcase, GraduationCap, Home, LayoutGrid, LogOut, Mail, Menu, Phone, Plane, ShoppingBag, ShieldCheck, Store, UserRound, X } from 'lucide-react'
+import { BookOpen, Briefcase, GraduationCap, Home, LayoutGrid, LogOut, Mail, Menu, Phone, Plane, ShoppingBag, ShieldCheck, Store, UserRound, UserSearch, X } from 'lucide-react'
 import { useFeature } from '../lib/settings'
 import { useAuth } from '../lib/auth'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../lib/supabase'
@@ -10,13 +10,13 @@ import { Avatar } from './Avatar'
 
 const navCls = ({ isActive }: { isActive: boolean }) =>
   cx(
-    'relative rounded-lg px-3 py-2 text-[13px] font-bold tracking-wide transition',
-    isActive ? 'text-white after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-amber-brand' : 'text-navy-200 hover:text-white',
+    'relative whitespace-nowrap rounded-lg px-2 py-2 xl:px-3 text-[13px] font-bold tracking-wide transition',
+    isActive ? 'text-white after:absolute after:inset-x-2 xl:after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:rounded-full after:bg-amber-brand' : 'text-navy-200 hover:text-white',
   )
 
 export function Logo({ light, small }: { light?: boolean; small?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex shrink-0 items-center gap-2.5 whitespace-nowrap">
       <Mark className={small ? 'h-8 w-8' : 'h-9 w-9'} />
       <span className={cx('display text-[26px] leading-none tracking-wide', light ? 'text-white' : 'text-navy-900')}>
         Pilot <span className="text-amber-brand">File</span>
@@ -40,6 +40,7 @@ export default function Layout() {
     { to: '/projects', label: 'Projects', icon: Plane },
     { to: '/market', label: 'Buy & sell', icon: ShoppingBag, show: market || profile?.role === 'admin', badge: market ? undefined : 'Preview' },
     { to: '/resources', label: 'Resources', icon: LayoutGrid },
+    { to: '/pilots', label: 'Pilots', icon: UserSearch, show: profile?.role === 'employer' || profile?.role === 'admin' },
     { to: '/employer', label: 'Employer', icon: Store, show: profile?.role === 'employer' },
     { to: '/admin', label: 'Admin', icon: ShieldCheck, show: profile?.role === 'admin' },
   ]
@@ -49,7 +50,7 @@ export default function Layout() {
     <div className="flex min-h-screen flex-col">
       <PolicyGate />
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 pt-[env(safe-area-inset-top)] text-white backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 px-4 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 px-4 lg:gap-2 lg:px-6 xl:gap-4 xl:px-10">
           <Link to="/" aria-label="Pilot File home"><Logo light /></Link>
           <nav className="hidden items-center gap-0.5 lg:flex">
             {visible.map((i) => (
