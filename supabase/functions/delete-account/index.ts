@@ -2,7 +2,15 @@
 // Body: { confirm: "DELETE" }. Deploy with verify_jwt off like the other functions; the user is checked below.
 // Deleting the auth user removes the profile and everything that hangs off it (logbook, documents, applications, posts).
 // Bookings and purchases stay, unlinked from the account: they are financial records (5 years, see the privacy policy).
-import { adminClient, cors, json } from "../_shared/booking.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
 const BUCKETS = ["avatars", "documents", "listings"]; // files are stored under <user id>/
 
@@ -13,7 +21,7 @@ Deno.serve(async (req) => {
     const { confirm } = await req.json().catch(() => ({}));
     if (confirm !== "DELETE") return json({ error: "Not confirmed" }, 400);
 
-    const db = adminClient();
+    const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
     const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer /i, "");
     const { data: { user } } = await db.auth.getUser(token);
     if (!user) return json({ error: "Please sign in again" }, 401);
