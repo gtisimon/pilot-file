@@ -3,7 +3,7 @@ import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, fmtRange, levelLabel, rand, today } from '../lib/format'
 import { QualRow } from '../components/PilotProfile'
 import { setFeature } from '../lib/settings'
-import { photoUrl } from './Market'
+import { photoUrl, listingPrice } from './Market'
 import { Link } from 'react-router-dom'
 import { Alert, Badge, Button, Card, Empty, Field, Input, Loading, PageHero, Select, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 
@@ -579,7 +579,7 @@ function MarketAdmin() {
               <div className="h-14 w-16 shrink-0 overflow-hidden rounded bg-slate-100">{l.photos[0] && <img src={photoUrl(l.photos[0])} alt="" className="h-full w-full object-cover" />}</div>
               <div className="min-w-0 flex-1">
                 <Link to={`/market/${l.id}`} className="font-semibold text-navy-900">{l.title}</Link> <Badge tone={l.status === 'removed' ? 'red' : l.status === 'active' ? 'green' : 'slate'}>{l.status}</Badge>
-                <p className="text-sm text-slate-600">{rand(l.price_cents)} · {l.category} · {l.seller?.full_name} ({l.seller?.email}) · {fmtDate(l.created_at)} · {l.views} views</p>
+                <p className="text-sm text-slate-600">{listingPrice(l)} · {l.category} · {l.seller?.full_name} ({l.seller?.email}) · {fmtDate(l.created_at)} · {l.views} views</p>
               </div>
               {l.status === 'removed'
                 ? <Button variant="secondary" onClick={() => setStatus(l.id, 'active')}>Restore</Button>

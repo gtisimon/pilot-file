@@ -6,14 +6,17 @@ import { useAuth } from '../lib/auth'
 import { useFeature } from '../lib/settings'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, rand } from '../lib/format'
-import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea, cx } from '../components/ui'
+import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageTitle, PageHero, Select, Textarea, btnBase, btnVariants, cx } from '../components/ui'
 
 type Listing = Tables<'listings'>
 type Enquiry = Tables<'listing_enquiries'> & { buyer: { full_name: string } | null }
 export const MARKET_CATS = ['Drones', 'Cameras and payloads', 'Batteries and chargers', 'Spares and accessories', 'Docks and ground stations', 'Software and licences', 'Other'] as const
 const CONDITIONS = ['New', 'Like new', 'Used - good', 'Used - fair', 'For parts'] as const
 
-export const photoUrl = (path: string) => supabase.storage.from('listings').getPublicUrl(path).data.publicUrl
+// Shop listings can use the shop's own product image, stored as a full https address.
+export const photoUrl = (path: string) => (path.startsWith('https://') ? path : supabase.storage.from('listings').getPublicUrl(path).data.publicUrl)
+export const listingPrice = (l: Pick<Listing, 'price_cents'>) => (l.price_cents == null ? 'Price on request' : rand(l.price_cents))
+const shopName = (l: Pick<Listing, 'shop_name'>) => l.shop_name || 'the shop'
 
 function PreviewBanner() {
   const { profile } = useAuth()
@@ -53,7 +56,7 @@ function MarketList() {
   useEffect(() => {
     let qy = supabase.from('listings').select('*')
     qy = view === 'mine' && session ? qy.eq('seller_id', session.user.id) : qy.in('status', ['active', 'reserved'])
-    qy = sort === 'new' ? qy.order('created_at', { ascending: false }) : qy.order('price_cents', { ascending: sort === 'low' })
+    qy = sort === 'new' ? qy.order('created_at', { ascending: false }) : qy.order('price_cents', { ascending: sort === 'low', nullsFirst: false })
     qy.then(({ data }) => setRows(data ?? []))
   }, [view, sort, session])
 
@@ -62,7 +65,7 @@ function MarketList() {
 
   return (
     <>
-      <PageHero eyebrow="Pre-owned gear" title="Buy and sell" sub="Drones, cameras, batteries, spares and docks from pilots around South Africa."
+      <PageHero eyebrow="New and pre-owned gear" title="Buy and sell" sub="Drones, cameras, batteries, spares and docks from pilots around South Africa, and new aircraft from the Drone Air shop."
         action={<ButtonLink to={session ? '/market/new' : '/login?next=/market/new'} variant="accent">+ Sell an item</ButtonLink>} />
       {session && (
         <div className="mb-5 flex flex-wrap gap-2">
@@ -91,8 +94,9 @@ function MarketList() {
                     <p className="font-semibold text-navy-900">{l.title}</p>
                     {statusBadge(l.status)}
                   </div>
-                  <p className="mt-1 text-lg font-bold text-navy-900">{rand(l.price_cents)}{l.negotiable && <span className="ml-1 text-xs font-normal text-slate-500">or nearest offer</span>}</p>
+                  <p className="mt-1 text-lg font-bold text-navy-900">{listingPrice(l)}{l.negotiable && <span className="ml-1 text-xs font-normal text-slate-500">or nearest offer</span>}</p>
                   <p className="text-sm text-slate-600">{l.condition} · {l.location}</p>
+                  {l.shop_url && <p className="mt-2"><Badge tone="blue">Sold by {shopName(l)}</Badge></p>}
                 </div>
               </Card>
             </Link>
@@ -214,7 +218,7 @@ function ListingView() {
           <Card>
             <div className="flex flex-wrap items-center gap-2"><Badge tone="blue">{l.category}</Badge>{statusBadge(l.status)}</div>
             <h1 className="mt-2 text-2xl font-extrabold text-navy-900">{l.title}</h1>
-            <p className="mt-1 text-2xl font-bold text-navy-900">{rand(l.price_cents)}</p>
+            <p className="mt-1 text-2xl font-bold text-navy-900">{listingPrice(l)}</p>
             {l.negotiable && <p className="text-sm text-slate-500">Open to offers</p>}
             <dl className="mt-4 grid grid-cols-[110px_1fr] gap-y-1 text-sm">
               {l.brand && <><dt className="text-slate-500">Make</dt><dd>{l.brand}</dd></>}
@@ -227,7 +231,22 @@ function ListingView() {
             </dl>
           </Card>
 
-          {seller && !mine && (
+          {l.shop_url && (
+            <Card>
+              <p className="text-sm text-slate-500">Sold by</p>
+              <p className="font-semibold text-navy-900">{l.shop_name || 'Online shop'}</p>
+              <p className="mt-1 text-sm text-slate-600">{l.price_cents == null
+                ? 'Add it to your quote list in the shop and the team will send you a price.'
+                : 'You order and pay in the shop.'}</p>
+              {(l.status === 'active' || l.status === 'reserved') && (
+                <a href={l.shop_url} target="_blank" rel="noopener" className={cx(btnBase, btnVariants.accent, 'mt-4 w-full')}>
+                  {l.price_cents == null ? 'Get a quote' : 'Buy'} from {shopName(l)}
+                </a>
+              )}
+            </Card>
+          )}
+
+          {seller && !mine && !l.shop_url && (
             <Card>
               <p className="text-sm text-slate-500">Seller</p>
               <p className="font-semibold text-navy-900">{seller.first_name}{seller.region && ` · ${seller.region}`}</p>
@@ -248,8 +267,8 @@ function ListingView() {
                   {l.status !== 'withdrawn' && <Button variant="ghost" onClick={() => setStatus('withdrawn')}>Withdraw</Button>}
                 </div>
               )}
-              <h3 className="mb-2 mt-5 font-semibold text-navy-900">Enquiries ({enquiries.length})</h3>
-              {enquiries.length === 0 ? <p className="text-sm text-slate-500">No enquiries yet. We email you when someone is interested.</p> : (
+              {!l.shop_url && <h3 className="mb-2 mt-5 font-semibold text-navy-900">Enquiries ({enquiries.length})</h3>}
+              {l.shop_url ? null : enquiries.length === 0 ? <p className="text-sm text-slate-500">No enquiries yet. We email you when someone is interested.</p> : (
                 <ul className="space-y-3">
                   {enquiries.map((q) => (
                     <li key={q.id} className="rounded-lg bg-slate-50 p-3 text-sm">
@@ -261,7 +280,7 @@ function ListingView() {
                 </ul>
               )}
             </Card>
-          ) : (l.status === 'active' || l.status === 'reserved') && (
+          ) : !l.shop_url && (l.status === 'active' || l.status === 'reserved') && (
             <Card>
               {contact ? (
                 <>
@@ -289,7 +308,7 @@ function ListingView() {
           )}
         </div>
       </div>
-      <SafetyNote />
+      {!l.shop_url && <SafetyNote />}
     </div>
   )
 }
@@ -301,13 +320,14 @@ export function MarketEdit() {
 
 const blank = {
   title: '', category: 'Drones', brand: '', model: '', condition: 'Used - good', price: '', negotiable: false, location: '',
-  description: '', includes: '', flight_hours: '', serial_number: '',
+  description: '', includes: '', flight_hours: '', serial_number: '', shop_name: '', shop_url: '',
 }
 
 function ListingForm() {
   const { id } = useParams()
   const { session, profile } = useAuth()
   const nav = useNavigate()
+  const isAdmin = profile?.role === 'admin'
   const [f, setF] = useState(blank)
   const [photos, setPhotos] = useState<string[]>([])
   const [declared, setDeclared] = useState(!!id)
@@ -322,8 +342,9 @@ function ListingForm() {
       if (l) {
         setF({
           title: l.title, category: l.category, brand: l.brand ?? '', model: l.model ?? '', condition: l.condition,
-          price: String(l.price_cents / 100), negotiable: l.negotiable, location: l.location, description: l.description,
+          price: l.price_cents == null ? '' : String(l.price_cents / 100), negotiable: l.negotiable, location: l.location, description: l.description,
           includes: l.includes ?? '', flight_hours: l.flight_hours != null ? String(l.flight_hours) : '', serial_number: l.serial_number ?? '',
+          shop_name: l.shop_name ?? '', shop_url: l.shop_url ?? '',
         })
         setPhotos(l.photos)
       }
@@ -352,14 +373,16 @@ function ListingForm() {
 
   async function save(e: FormEvent) {
     e.preventDefault(); setErr('')
-    const price_cents = Math.round(Number(f.price) * 100)
-    if (!Number.isFinite(price_cents) || price_cents < 0) return setErr('Enter a valid price.')
+    const onRequest = !!f.shop_url && !f.price.trim()
+    const price_cents = onRequest ? null : Math.round(Number(f.price) * 100)
+    if (price_cents != null && (!Number.isFinite(price_cents) || price_cents < 0)) return setErr('Enter a valid price.')
     if (!declared) return setErr('Please confirm the declaration.')
     setBusy(true)
     const row = {
       title: f.title, category: f.category, brand: f.brand || null, model: f.model || null, condition: f.condition, price_cents,
       negotiable: f.negotiable, location: f.location, description: f.description, includes: f.includes || null,
       flight_hours: f.flight_hours ? Number(f.flight_hours) : null, serial_number: f.serial_number || null, photos,
+      ...(isAdmin && { shop_name: f.shop_name.trim() || null, shop_url: f.shop_url.trim() || null }),
     }
     const res = id
       ? await supabase.from('listings').update(row).eq('id', id).select('id').single()
@@ -384,9 +407,15 @@ function ListingForm() {
             <Field label="Condition"><Select value={f.condition} onChange={set('condition')}>{CONDITIONS.map((c) => <option key={c}>{c}</option>)}</Select></Field>
             <Field label="Make"><Input value={f.brand} onChange={set('brand')} placeholder="DJI" /></Field>
             <Field label="Model"><Input value={f.model} onChange={set('model')} /></Field>
-            <Field label="Price (R)"><Input required inputMode="decimal" value={f.price} onChange={set('price')} /></Field>
+            <Field label="Price (R)"><Input required={!f.shop_url} inputMode="decimal" value={f.price} onChange={set('price')} /></Field>
             <Field label="Location"><Input required value={f.location} onChange={set('location')} placeholder="Durban North" /></Field>
           </div>
+          {isAdmin && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Shop name (admin only)"><Input value={f.shop_name} onChange={set('shop_name')} placeholder="Drone Air" /></Field>
+              <Field label="Shop link (admin only)" hint="Buyers go to this page to order. Leave the price empty to show Price on request."><Input type="url" pattern="https://.*" value={f.shop_url} onChange={set('shop_url')} placeholder="https://droneair.co.za/shop/product/..." /></Field>
+            </div>
+          )}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.negotiable} onChange={(e) => setF({ ...f, negotiable: e.target.checked })} /> Open to offers</label>
           <Field label="Description"><Textarea rows={5} value={f.description} onChange={set('description')} placeholder="Age, how it was used, any repairs or damage, why you are selling" /></Field>
           <Field label="What's included (optional)"><Textarea rows={3} value={f.includes} onChange={set('includes')} placeholder="3 batteries, charging hub, case, spare props" /></Field>
