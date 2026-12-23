@@ -1,3 +1,4 @@
+import { saveTextFile } from '../lib/native'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { payments, supabase, type Tables } from '../lib/supabase'
 import { fmtDate, fmtRange, levelLabel, rand, today } from '../lib/format'
@@ -42,10 +43,7 @@ const isHeld = (b: Tables<'bookings'>) => b.status === 'paid' || (['pending', 'a
 
 function download(name: string, rows: (string | number | null | undefined)[][]) {
   const csv = rows.map((r) => r.map((v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s }).join(',')).join('\n')
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-  a.download = name
-  a.click()
+  saveTextFile(name, csv)
 }
 
 // ---------------------------------------------------------------- bookings

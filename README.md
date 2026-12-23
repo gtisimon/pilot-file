@@ -41,8 +41,5 @@ Paystack dashboard › Settings › API Keys & Webhooks: set the webhook URL to
 4. Admin marks EFT bookings paid in Admin › Bookings.
 
 ## Mobile apps
-```
-npm run app:android   # opens Android Studio
-npm run app:ios       # opens Xcode (Mac only; run `npx cap sync ios` first)
-```
-Payments open in the system browser, as Apple and Google allow for in-person services.
+Built in GitHub Actions (Build Android and iOS apps), no Mac needed. See [docs/mobile-apps.md](docs/mobile-apps.md).
+With Android Studio or Xcode installed you can also use `npm run app:android` and `npm run app:ios`. The app tools need Node 24.

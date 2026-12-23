@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { saveTextFile } from '../lib/native'
 import { supabase } from '../lib/supabase'
 import { cachedEntries, deleteEntry, newEntry, pendingCount, saveEntry, sync, toCsv, totalsOf, type Entry } from '../lib/offlineLogbook'
 import { fmtDate, hours } from '../lib/format'
@@ -43,10 +44,7 @@ export default function Logbook() {
   const printDue = entries.length > 0 && unprinted > 0 && (daysSincePrint === null || daysSincePrint >= PRINT_EVERY_DAYS - 7)
 
   function exportCsv() {
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([toCsv(entries)], { type: 'text/csv' }))
-    a.download = `pilot-file-logbook-${new Date().toISOString().slice(0, 10)}.csv`
-    a.click()
+    saveTextFile(`pilot-file-logbook-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(entries))
   }
 
   if (editing) return <EntryForm entry={editing} aircraft={[...new Set(entries.map((e) => e.aircraft))]} onDone={(e) => {

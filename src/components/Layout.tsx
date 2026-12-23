@@ -48,7 +48,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <PolicyGate />
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 pt-[env(safe-area-inset-top)] text-white backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 pt-safe text-white backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 px-4 lg:px-10">
           <Link to="/" aria-label="Pilot File home"><Logo light /></Link>
           <nav className="hidden items-center gap-0.5 lg:flex">
@@ -140,7 +140,7 @@ export default function Layout() {
       </footer>
 
       {/* Phone tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden" aria-label="Main">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-safe backdrop-blur-xl lg:hidden" aria-label="Main">
         <div className="mx-auto grid max-w-md grid-cols-5">
           {[
             { to: '/', label: 'Home', icon: Home, end: true },

@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { supabase, type Tables } from '../lib/supabase'
+import { openUrl } from '../lib/native'
 import { fmtDate, today } from '../lib/format'
 import { Alert, Badge, Button, Card, Empty, Field, Input, Select, Textarea } from './ui'
 
@@ -9,7 +10,7 @@ const KINDS = ['Licence (RPL/RPC)', 'Rating', 'Medical', 'Course certificate', '
 
 export async function openDocument(path: string) {
   const { data, error } = await supabase.storage.from('documents').createSignedUrl(path, 120)
-  if (data) window.open(data.signedUrl, '_blank')
+  if (data) openUrl(data.signedUrl)
   else window.alert(error?.message ?? 'Could not open the document.')
 }
 

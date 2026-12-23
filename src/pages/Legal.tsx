@@ -135,7 +135,7 @@ export function TermsOfUse() {
       <p><b>You indemnify Pilot File and its partners against any claim, loss, damage, fine or cost (including legal costs on an attorney-and-own-client scale) that arises from your breach of these terms, your content, your dealings with other users, or your drone operations.</b></p>
 
       <h2>12. Suspension and closing accounts</h2>
-      <p><b>We may suspend or close your account, or remove content, if you breach these terms, if we suspect fraud or unlawful activity, or if required by law.</b> You may close your account at any time by contacting us. Before you do, print or export your logbook: SACAA requires you to keep it for at least 60 months after your licence lapses.</p>
+      <p><b>We may suspend or close your account, or remove content, if you breach these terms, if we suspect fraud or unlawful activity, or if required by law.</b> You may close your account at any time under My account, or by contacting us. Before you do, print or export your logbook: SACAA requires you to keep it for at least 60 months after your licence lapses.</p>
 
       <h2>13. Intellectual property</h2>
       <p>The Platform, its design, software, course material and content (other than user content) belong to us or our licensors. You may use them only for your personal use of the Platform. Course notes may not be shared or republished.</p>
@@ -197,7 +197,7 @@ export function Privacy() {
       <p>Our service providers store information on servers in the European Union and other countries. We use providers bound by data-protection laws or agreements that give protection substantially similar to POPIA, as section 72 requires.</p>
 
       <h2>5. How long we keep it</h2>
-      <p>Booking and financial records are kept for 5 years for tax purposes. Account, profile and logbook information is kept while your account is open and deleted within 90 days after you ask us to close it, unless the law requires us to keep it longer. Pilots must keep their own logbooks for at least 60 months after their licence lapses, so print or export yours before closing your account.</p>
+      <p>Booking and financial records are kept for 5 years for tax purposes. Account, profile and logbook information is kept while your account is open and deleted when you delete it under My account, or within 90 days after you ask us to close it, unless the law requires us to keep it longer. Pilots must keep their own logbooks for at least 60 months after their licence lapses, so print or export yours before closing your account.</p>
 
       <h2>6. Security</h2>
       <p>Information is encrypted in transit, access is limited by role (each user can see only what they are allowed to), documents are stored privately and shared through short-lived links, and payments run through a PCI-DSS compliant provider. If we become aware of a security compromise that affects you, we will tell you and the Information Regulator as POPIA requires.</p>
