@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Backpack, Check, Clock, MapPin, PackageCheck, Target, UserCheck, Users } from 'lucide-react'
 import { supabase, type Tables, type Views } from '../lib/supabase'
 import { fmtRange, rand } from '../lib/format'
-import { courseImage, courseImagePos, coursePoster } from '../lib/courseArt'
+import { courseImage, courseImageCredit, courseImagePos, coursePoster } from '../lib/courseArt'
 import { PosterCard } from '../components/Posters'
 import { Badge, ButtonLink, Card, DateBlock, Empty, Loading, Seats } from '../components/ui'
 
@@ -42,6 +42,7 @@ export default function CourseDetail() {
 
   const levels = course.course_levels.filter((l) => l.active).sort((a, b) => a.sort - b.sort)
   const img = courseImage[course.slug]
+  const credit = courseImageCredit[course.slug]
   const nextOpen = sessions.find((s) => (s.seats_left ?? 0) > 0 && s.status === 'scheduled')
 
   return (
@@ -50,6 +51,7 @@ export default function CourseDetail() {
         {img && <img src={img} alt="" style={{ objectPosition: courseImagePos[course.slug] }} className="absolute inset-0 h-full w-full object-cover opacity-50" />}
         <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-navy-950/50" />
         <div className="absolute inset-0 bg-contours opacity-60" />
+        {credit && <a href={credit.href} target="_blank" rel="noreferrer" className="absolute bottom-3 right-4 z-10 text-[11px] text-white/60 hover:text-white">{credit.text}</a>}
         <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-8 sm:pb-16">
           <Link to="/courses" className="inline-flex items-center gap-1.5 text-sm font-bold text-navy-200 hover:text-white"><ArrowLeft size={16} />All courses</Link>
           <div className="mt-6 flex items-start gap-5">

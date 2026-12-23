@@ -27,7 +27,7 @@ export default function Courses() {
           <h1 className="display mt-4 max-w-4xl text-6xl sm:text-8xl">Drone short <span className="text-amber-brand">courses</span></h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">Practical, instructor-led training from a working commercial operator. Small classes, real aircraft.</p>
           <div className="mt-7 flex flex-wrap gap-x-8 gap-y-2.5 text-sm font-semibold text-white/85">
-            <span className="inline-flex items-center gap-2"><Award size={17} className="text-[#EC9566]" />5 courses, Basic and Advanced</span>
+            <span className="inline-flex items-center gap-2"><Award size={17} className="text-[#EC9566]" />{courses?.length || 7} courses, including two build-your-own-drone courses</span>
             <span className="inline-flex items-center gap-2"><Users size={17} className="text-[#EC9566]" />Small classes</span>
             <span className="inline-flex items-center gap-2"><MapPin size={17} className="text-[#EC9566]" />Classroom and airfield in Durban</span>
           </div>
@@ -42,7 +42,7 @@ export default function Courses() {
             const img = courseImage[c.slug]
             const big = i < 2
             return (
-              <Link key={c.id} to={`/courses/${c.slug}`} className={`group relative block h-[460px] overflow-hidden rounded-[1.75rem] bg-navy-900 shadow-card transition duration-300 hover:shadow-lift sm:h-[480px] ${big ? 'lg:h-[600px]' : ''} ${i === 0 ? 'sm:col-span-2' : ''}`}>
+              <Link key={c.id} to={`/courses/${c.slug}`} className={`group relative block h-[460px] overflow-hidden rounded-[1.75rem] bg-navy-900 shadow-card transition duration-300 hover:shadow-lift sm:h-[480px] ${big ? 'lg:h-[600px]' : ''} ${i === 0 ? 'sm:col-span-2' : ''} ${i > 0 && i === courses.length - 1 && courses.length % 3 === 1 ? 'lg:col-span-2' : ''}`}>
                 {img
                   ? <img src={img} alt="" loading={i < 2 ? 'eager' : 'lazy'} style={{ objectPosition: courseImagePos[c.slug] ?? '50% 30%' }} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]" />
                   : <><div className="absolute inset-0 bg-contours" /><Box className="absolute right-10 top-1/3 h-32 w-32 text-amber-brand/80" strokeWidth={1.2} /></>}
@@ -79,13 +79,13 @@ export default function Courses() {
           </div>
           <p className="max-w-md text-sm text-slate-600">Tap a poster to see it full size and download it.</p>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {allPosters.map((p) => <PosterCard key={p.src} poster={p} />)}
         </div>
       </section>
       <div className="mt-8 flex gap-3 rounded-2xl bg-white p-5 text-sm leading-relaxed text-slate-600 ring-1 ring-slate-200/70">
         <Info size={18} className="mt-0.5 shrink-0 text-navy-500" />
-        <p>Advanced courses include the Basic days, and Basic graduates can join an Advanced course from Day 3. On-site company training by arrangement.
+        <p>Advanced courses include the Basic days, and Basic graduates can join an Advanced course from Day 3. On the build courses you keep the drone you build, with its radio, batteries and charger. On-site company training by arrangement.
           Short courses are skills courses. They do not replace the SACAA Remote Pilot Certificate (RPC) and do not on their own authorise commercial drone operations.</p>
       </div>
       </div></div>
