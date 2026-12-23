@@ -5,11 +5,15 @@ set -xeuo pipefail
 APK=$1 OUT=$2
 mkdir -p "$OUT"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+# The tools otherwise disagree about where the virtual phone is stored on GitHub's machines.
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 IMAGE='system-images;android-36;google_apis;x86_64'
 (yes || true) | sdkmanager --install emulator "$IMAGE" >/dev/null
 echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_7 --force
 emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >"$OUT/emulator.txt" 2>&1 &
+EMULATOR=$!
 trap 'adb emu kill || true' EXIT
+sleep 15; kill -0 $EMULATOR || { cat "$OUT/emulator.txt"; exit 1; }
 timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
 adb install "$APK"
 adb logcat -c
