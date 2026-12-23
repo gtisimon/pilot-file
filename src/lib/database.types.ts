@@ -283,14 +283,14 @@ isOneToOne: false
                   ]
                 },"listings": {
                   Row: {
-                    "brand": string | null,"category": string,"condition": string,"created_at": string,"description": string,"flight_hours": number | null,"id": string,"includes": string | null,"location": string,"model": string | null,"negotiable": boolean,"photos": (string)[],"price_cents": number,"seller_declaration_at": string,"seller_id": string,"serial_number": string | null,"status": string,"title": string,"updated_at": string,"views": number
+                    "brand": string | null,"category": string,"condition": string,"created_at": string,"description": string,"flight_hours": number | null,"id": string,"includes": string | null,"location": string,"model": string | null,"negotiable": boolean,"photos": (string)[],"price_cents": number | null,"seller_declaration_at": string,"seller_id": string,"serial_number": string | null,"shop_name": string | null,"shop_url": string | null,"status": string,"title": string,"updated_at": string,"views": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand"?: string | null,"category": string,"condition": string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location": string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents": number,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"views"?: number
+                    "brand"?: string | null,"category": string,"condition": string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location": string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents"?: number | null,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"shop_name"?: string | null,"shop_url"?: string | null,"status"?: string,"title": string,"updated_at"?: string,"views"?: number
                   }
                   Update: {
-                    "brand"?: string | null,"category"?: string,"condition"?: string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location"?: string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents"?: number,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"views"?: number
+                    "brand"?: string | null,"category"?: string,"condition"?: string,"created_at"?: string,"description"?: string,"flight_hours"?: number | null,"id"?: string,"includes"?: string | null,"location"?: string,"model"?: string | null,"negotiable"?: boolean,"photos"?: (string)[],"price_cents"?: number | null,"seller_declaration_at"?: string,"seller_id"?: string,"serial_number"?: string | null,"shop_name"?: string | null,"shop_url"?: string | null,"status"?: string,"title"?: string,"updated_at"?: string,"views"?: number
                   }
                   Relationships: [
                     {
