@@ -15,3 +15,5 @@ xcrun simctl launch "$ID" za.co.pilotfile.app
 sleep 20
 xcrun simctl io "$ID" screenshot "$OUT/iphone-home.png"
 xcrun simctl spawn "$ID" launchctl list | grep -q za.co.pilotfile.app || { echo "::error::The app closed by itself"; exit 1; }
+# Left running, it slows down the rest of the build.
+xcrun simctl shutdown "$ID"
