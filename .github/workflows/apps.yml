@@ -29,10 +29,6 @@ on:
       - 'vite.app.config.ts'
       - '.github/workflows/apps.yml'
 
-concurrency:
-  group: apps-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -43,6 +39,7 @@ env:
 jobs:
   android:
     if: github.event_name == 'pull_request' || inputs.platform != 'ios'
+    concurrency: { group: 'android-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -95,6 +92,8 @@ jobs:
 
   ios:
     if: github.event_name == 'pull_request' || inputs.platform != 'android'
+    # GitHub can take a while to find a free Mac, so a newer build waits instead of cancelling one that already has its place.
+    concurrency: { group: 'ios-${{ github.ref }}', cancel-in-progress: false }
     runs-on: macos-26
     timeout-minutes: 45
     steps:

@@ -1,5 +1,5 @@
 // Everything that behaves differently inside the Android and iOS apps.
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core'
 import { App as CapApp } from '@capacitor/app'
 import { Browser } from '@capacitor/browser'
 import { SplashScreen } from '@capacitor/splash-screen'
@@ -68,6 +68,8 @@ export function startApp(navigate: (path: string) => void) {
   }
   document.addEventListener('click', onClick, true)
 
+  // White icons at the top, on the navy header (capacitor.config.ts); dark ones at the bottom, on the white tab bar.
+  if (Capacitor.getPlatform() === 'android') SystemBars.setStyle({ style: SystemBarsStyle.Light, bar: SystemBarType.NavigationBar })
   SplashScreen.hide()
   return () => {
     opened.then((s) => s.remove())

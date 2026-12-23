@@ -21,9 +21,20 @@ adb shell am start -W -n za.co.pilotfile.app/.MainActivity
 sleep 25
 adb exec-out screencap -p > "$OUT/android-1-home.png"
 # What is on the screen, with positions: fails when the home page has not been drawn.
-adb shell uiautomator dump /sdcard/ui.xml >/dev/null
-adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"|bounds="[^"]+"' | paste -sd' ' | sed 's/ \(text\|content-desc\)=/\n\1=/g' | head -60 | tee "$OUT/screen.txt"
-grep -q 'Courses' "$OUT/screen.txt" || { echo "::error::The home page did not appear"; exit 1; }
+# A web view only describes its page once something has asked for it, so the first look or two come back empty.
+for _ in 1 2 3 4 5 6; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null || true
+  adb shell cat /sdcard/ui.xml > "$OUT/screen.xml" || true
+  if grep -q 'text="Courses"\|content-desc="Courses"' "$OUT/screen.xml"; then break; fi
+  sleep 5
+done
+python3 - "$OUT/screen.xml" <<'PY'
+import re, sys
+seen = [(m[0] or m[1], m[2]) for m in re.findall(r'<node[^>]*? text="([^"]*)"[^>]*? content-desc="([^"]*)"[^>]*? bounds="([^"]*)"', open(sys.argv[1]).read())]
+seen = [s for s in seen if s[0]]
+print(*seen[:40], sep='\n')
+if not any('Courses' in t for t, _ in seen): sys.exit('::error::The home page did not appear')
+PY
 adb shell dumpsys window | grep -m3 -iE 'statusBars.*frame' || true
 adb shell am start -W -a android.intent.action.VIEW -d https://pilotfile.co.za/logbook za.co.pilotfile.app
 sleep 8
