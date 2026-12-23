@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { LICENCE_TAGS, WORK_TAGS } from '../lib/pilotSkills'
 import { fmtRange, hours, levelLabel, rand } from '../lib/format'
 import { Alert, Badge, Button, Card, Empty, Field, Input, PageHero, Textarea, cx, statusLabel, statusTone } from '../components/ui'
 import { ExperienceEditor, QualificationsEditor } from '../components/PilotProfile'
@@ -12,7 +13,7 @@ type MyBooking = {
   session: { start_date: string; end_date: string; level: { name: string; course: { title: string; slug: string } } }
 }
 
-const RATINGS = ['RPC Multirotor', 'RPC Fixed-wing', 'BVLOS', 'Night', 'Instructor', 'Thermography', 'Mapping/Survey', 'Film & media', 'DJI Dock / FlightHub 2']
+const RATINGS = [...LICENCE_TAGS, ...WORK_TAGS]
 
 export default function Account() {
   const { profile, refreshProfile } = useAuth()
@@ -107,6 +108,7 @@ export default function Account() {
               </div>
               <div>
                 <span className="mb-1 block text-sm font-medium text-slate-700">Ratings and skills</span>
+                <span className="mb-2 block text-xs text-slate-500">Employers filter pilots by these, so tick every kind of work you do.</span>
                 <div className="flex flex-wrap gap-2">
                   {RATINGS.map((r) => (
                     <button type="button" key={r} onClick={() => toggleRating(r)} className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${form.ratings.includes(r) ? 'bg-navy-900 text-white ring-navy-900' : 'ring-slate-300'}`}>{r}</button>

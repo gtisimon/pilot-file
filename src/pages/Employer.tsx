@@ -1,14 +1,12 @@
-import { Avatar } from '../components/Avatar'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useAuth } from '../lib/auth'
 import { supabase, type Tables } from '../lib/supabase'
-import { fmtDate, hours } from '../lib/format'
+import { fmtDate } from '../lib/format'
 import { Alert, Badge, Button, ButtonLink, Card, Empty, Field, Input, Loading, PageHero, Select, Textarea, cx, statusTone } from '../components/ui'
-import { PilotDetails } from '../components/PilotProfile'
+import { PilotCard, PilotDirectory, type Pilot } from '../components/PilotDirectory'
 
 type Employer = Tables<'employers'>
 type Job = Tables<'jobs'>
-type Pilot = Tables<'profiles'>
 type App = Tables<'applications'> & { pilot: Pilot | null }
 
 export default function EmployerPage() {
@@ -34,7 +32,7 @@ export default function EmployerPage() {
         ))}
       </div>
       {tab === 'jobs' && <JobsTab emp={emp} />}
-      {tab === 'pilots' && (emp.approved ? <PilotSearch /> : <Empty>Pilot search opens once your company is approved.</Empty>)}
+      {tab === 'pilots' && (emp.approved ? <PilotDirectory /> : <Empty>Pilot search opens once your company is approved.</Empty>)}
       {tab === 'company' && <CompanyForm existing={emp} onSaved={load} />}
     </>
   )
@@ -135,33 +133,6 @@ function JobsTab({ emp }: { emp: Employer }) {
   )
 }
 
-function PilotCard({ p, extra }: { p: Pilot; extra?: React.ReactNode }) {
-  const [h, setH] = useState<{ total_minutes: number; total_flights: number; bvlos_minutes: number } | null>(null)
-  const [more, setMore] = useState(false)
-  useEffect(() => { supabase.rpc('pilot_hours', { p_user: p.id }).then(({ data }) => setH(data?.[0] ?? null)) }, [p.id])
-  return (
-    <div className="rounded-xl p-4 ring-1 ring-slate-200">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex items-start gap-3">
-          <Avatar path={p.avatar_path} name={p.full_name} size="md" className="!ring-slate-100" />
-          <div>
-          <p className="font-semibold text-navy-900">{p.full_name}</p>
-          {p.headline && <p className="text-sm text-navy-700">{p.headline}</p>}
-          <p className="text-sm text-slate-600">{[p.region, p.rpc_number && `RPC ${p.rpc_number}`, p.experience_years != null && `${p.experience_years} yrs flying`].filter(Boolean).join(' · ')}</p>
-          </div>
-        </div>
-        {h && <p className="text-right text-sm"><b>{hours(Number(h.total_minutes))}</b> h logged · {String(h.total_flights)} flights<br /><span className="text-slate-500">{hours(Number(h.bvlos_minutes))} h BVLOS</span></p>}
-      </div>
-      {p.ratings.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{p.ratings.map((r) => <Badge key={r} tone="blue">{r}</Badge>)}</div>}
-      {p.bio && <p className="mt-2 whitespace-pre-line text-sm text-slate-700">{p.bio}</p>}
-      <p className="mt-2 text-sm">{p.email && <a className="text-navy-600 underline" href={`mailto:${p.email}`}>{p.email}</a>}{p.phone && <> · <a className="text-navy-600" href={`tel:${p.phone}`}>{p.phone}</a></>}</p>
-      <button className="mt-2 text-sm font-semibold text-navy-600" onClick={() => setMore(!more)}>{more ? 'Hide' : 'Show'} qualifications and experience</button>
-      {more && <PilotDetails pilotId={p.id} />}
-      {extra}
-    </div>
-  )
-}
-
 function Applicants({ jobId }: { jobId: string }) {
   const [apps, setApps] = useState<App[] | null>(null)
   const load = () => supabase.from('applications').select('*, pilot:profiles(*)').eq('job_id', jobId).order('created_at').then(({ data }) => setApps((data ?? []) as unknown as App[]))
@@ -182,26 +153,6 @@ function Applicants({ jobId }: { jobId: string }) {
           </div>
         } />
       ))}
-    </div>
-  )
-}
-
-function PilotSearch() {
-  const [pilots, setPilots] = useState<Pilot[] | null>(null)
-  const [q, setQ] = useState('')
-  const [onlyAvail, setOnlyAvail] = useState(true)
-  useEffect(() => {
-    supabase.from('profiles').select('*').eq('role', 'pilot').eq('visible_to_employers', true).order('updated_at', { ascending: false }).then(({ data }) => setPilots(data ?? []))
-  }, [])
-  if (!pilots) return <Loading />
-  const shown = pilots.filter((p) => (!onlyAvail || p.available) && (!q || `${p.full_name} ${p.region} ${p.ratings.join(' ')} ${p.bio}`.toLowerCase().includes(q.toLowerCase())))
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Input className="!w-80" placeholder="Search region, rating, skill" value={q} onChange={(e) => setQ(e.target.value)} />
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={onlyAvail} onChange={(e) => setOnlyAvail(e.target.checked)} /> Available now</label>
-      </div>
-      {shown.length === 0 ? <Empty>No pilots match. Pilots appear here once they switch on "Visible to employers".</Empty> : <div className="grid gap-3 md:grid-cols-2">{shown.map((p) => <PilotCard key={p.id} p={p} />)}</div>}
     </div>
   )
 }
