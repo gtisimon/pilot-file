@@ -20,6 +20,11 @@ adb logcat -c
 adb shell am start -W -n za.co.pilotfile.app/.MainActivity
 sleep 25
 adb exec-out screencap -p > "$OUT/android-1-home.png"
+# What is on the screen, with positions: fails when the home page has not been drawn.
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+adb shell cat /sdcard/ui.xml | grep -oE '(text|content-desc)="[^"]+"|bounds="[^"]+"' | paste -sd' ' | sed 's/ \(text\|content-desc\)=/\n\1=/g' | head -60 | tee "$OUT/screen.txt"
+grep -q 'Courses' "$OUT/screen.txt" || { echo "::error::The home page did not appear"; exit 1; }
+adb shell dumpsys window | grep -m3 -iE 'statusBars.*frame' || true
 adb shell am start -W -a android.intent.action.VIEW -d https://pilotfile.co.za/logbook za.co.pilotfile.app
 sleep 8
 adb exec-out screencap -p > "$OUT/android-2-link-to-logbook.png"
